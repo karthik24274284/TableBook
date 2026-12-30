@@ -1,0 +1,61 @@
+{% extends "dash_base.html" %}
+{% block title %}Owner dashboard - TableBook{% endblock %}
+{% block sidebar_title %}Owner panel{% endblock %}
+{% block sidebar %}{% include "owner/_sidebar.html" %}{% endblock %}
+{% block dash_content %}
+<div class="dash-head">
+  <div>
+    <div class="eyebrow">Owner dashboard</div>
+    <h1 class="dash-title">{{ owner.business_name }}</h1>
+  </div>
+  <a href="{% url 'owner:profile' %}" class="btn btn-brand"><i class="fa-solid fa-pen me-2"></i>Edit business details</a>
+</div>
+
+{% if owner.status == 'pending' %}
+<div class="panel mb-4" style="background: #fffbeb; border-color: #fde68a;">
+  <div class="d-flex gap-3 align-items-start">
+    <span class="stat-icon icon-amber"><i class="fa-solid fa-hourglass-half"></i></span>
+    <div>
+      <h5 class="mb-1">Your business account is waiting for verification</h5>
+      <p class="mb-0 text-muted-2">An administrator reviews new applications. After approval you can add your restaurant or dhaba, tables, menu and opening hours. You will get a notification when the status changes.</p>
+    </div>
+  </div>
+</div>
+{% elif owner.status == 'rejected' %}
+<div class="panel mb-4" style="background: #fef2f2; border-color: #fecaca;">
+  <div class="d-flex gap-3 align-items-start">
+    <span class="stat-icon icon-red"><i class="fa-solid fa-circle-xmark"></i></span>
+    <div>
+      <h5 class="mb-1">Your application was not approved</h5>
+      {% if owner.admin_note %}<p class="mb-2 text-muted-2"><strong>Admin note:</strong> {{ owner.admin_note }}</p>{% endif %}
+      <p class="mb-3 text-muted-2">Update your business details and submit again for review.</p>
+      <a href="{% url 'owner:profile' %}" class="btn btn-brand btn-sm">Update and resubmit</a>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="panel" style="max-width: 760px;">
+  <h5 class="mb-3">Submitted business details</h5>
+  <div class="row g-3 small">
+    <div class="col-sm-6"><div class="text-muted-2">Business name</div><div class="fw-semibold">{{ owner.business_name }}</div></div>
+    <div class="col-sm-6"><div class="text-muted-2">Contact person</div><div class="fw-semibold">{{ owner.contact_person }}</div></div>
+    <div class="col-sm-6"><div class="text-muted-2">Phone</div><div class="fw-semibold">{{ owner.phone }}</div></div>
+    <div class="col-sm-6"><div class="text-muted-2">Status</div><div><span class="badge rounded-pill {% if owner.status == 'approved' %}text-bg-success{% elif owner.status == 'rejected' %}text-bg-danger{% else %}text-bg-warning{% endif %}">{{ owner.get_status_display }}</span></div></div>
+    <div class="col-12"><div class="text-muted-2">Address</div><div class="fw-semibold">{{ owner.address }}, {{ owner.city }}, {{ owner.state }} {{ owner.pincode }}</div></div>
+    <div class="col-sm-6"><div class="text-muted-2">Submitted on</div><div class="fw-semibold">{{ owner.created_at|date:"d M Y" }}</div></div>
+    <div class="col-sm-6"><div class="text-muted-2">Last update</div><div class="fw-semibold">{{ owner.updated_at|date:"d M Y, g:i A" }}</div></div>
+  </div>
+</div>
+
+<div class="panel mt-4" style="max-width: 760px;">
+  <h5 class="mb-1">What your hotel dashboard gives you</h5>
+  <p class="small text-muted-2">These tools open after the admin approves your business.</p>
+  <div class="row g-3">
+    <div class="col-sm-6"><div class="d-flex gap-3"><span class="stat-icon icon-amber"><i class="fa-regular fa-bell"></i></span><div><div class="fw-semibold">Booking requests</div><div class="small text-muted-2">See how many tables are booked. Accept or reject each request.</div></div></div></div>
+    <div class="col-sm-6"><div class="d-flex gap-3"><span class="stat-icon icon-orange"><i class="fa-solid fa-book-open"></i></span><div><div class="fw-semibold">Menu items</div><div class="small text-muted-2">Add dishes with price, photo and availability.</div></div></div></div>
+    <div class="col-sm-6"><div class="d-flex gap-3"><span class="stat-icon icon-blue"><i class="fa-solid fa-chair"></i></span><div><div class="fw-semibold">Tables and hours</div><div class="small text-muted-2">Add tables, set seats and opening hours.</div></div></div></div>
+    <div class="col-sm-6"><div class="d-flex gap-3"><span class="stat-icon icon-green"><i class="fa-regular fa-images"></i></span><div><div class="fw-semibold">Photos and reviews</div><div class="small text-muted-2">Upload photos and read customer reviews.</div></div></div></div>
+  </div>
+</div>
+{% endblock %}

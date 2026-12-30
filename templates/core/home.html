@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% load static humanize %}
+{% block title %}TableBook - Book tables at the best restaurants and dhabas{% endblock %}
+{% block content %}
+
+<section class="container pt-4">
+  <div class="hero">
+    <img class="hero-bg" src="{% static 'img/demo/hero.jpg' %}" alt="" onerror="this.style.display='none'">
+    <div class="hero-overlay"></div>
+    <div class="hero-inner w-100">
+      <span class="hero-eyebrow"><i class="fa-solid fa-bolt"></i> Real-time table availability</span>
+      <h1 class="mt-3 mb-3">Find your table.<br>Skip the wait.</h1>
+      <p class="lead mb-4">Discover great restaurants and authentic dhabas near you. Pick a date, a time and a table that fits your group. Get a confirmed booking ID in seconds.</p>
+
+      <form action="{% url 'restaurants:list' %}" method="get" class="hero-search">
+        <div class="row g-2 align-items-end">
+          <div class="col-lg-4">
+            <label class="form-label" for="hero-q">Search</label>
+            <div class="input-group">
+              <span class="input-group-text bg-white border-end-0" style="border-radius:11px 0 0 11px;"><i class="fa-solid fa-magnifying-glass text-muted-2"></i></span>
+              <input id="hero-q" type="text" name="q" class="form-control border-start-0" placeholder="Name, area, cuisine..." style="border-radius:0 11px 11px 0;">
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <label class="form-label" for="hero-city">City</label>
+            <select id="hero-city" name="city" class="form-select">
+              <option value="">Any city</option>
+              {% for c in cities %}<option value="{{ c.city }}">{{ c.city }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-6 col-lg-3">
+            <label class="form-label" for="hero-type">Place type</label>
+            <select id="hero-type" name="type" class="form-select">
+              <option value="">All places</option>
+              {% for value, label in type_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-lg-2 d-grid">
+            <button type="submit" class="btn btn-brand btn-lg"><i class="fa-solid fa-magnifying-glass me-2"></i>Search</button>
+          </div>
+        </div>
+      </form>
+
+      <div class="hero-stats d-flex flex-wrap gap-4 mt-4">
+        <div><strong>{{ stats.restaurants }}{% if stats.restaurants < 10 %}+{% endif %}</strong><div class="small text-white-50">Places listed</div></div>
+        <div><strong>{{ stats.cities }}{% if stats.cities < 10 %}+{% endif %}</strong><div class="small text-white-50">Cities covered</div></div>
+        <div><strong>{{ stats.bookings }}{% if stats.bookings < 10 %}+{% endif %}</strong><div class="small text-white-50">Tables requested</div></div>
+        <div><strong>{{ stats.reviews }}{% if stats.reviews < 10 %}+{% endif %}</strong><div class="small text-white-50">Guest reviews</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+      <div>
+        <div class="eyebrow">Top rated</div>
+        <h2 class="section-title">Popular restaurants</h2>
+        <p class="section-lead mb-0">Fine dining, family favourites and everything in between.</p>
+      </div>
+      <a class="btn btn-soft" href="{% url 'restaurants:list' %}?type=restaurant">View all restaurants <i class="fa-solid fa-arrow-right ms-1"></i></a>
+    </div>
+    {% if restaurants %}
+    <div class="row g-4">
+      {% for r in restaurants %}
+      <div class="col-sm-6 col-lg-4">{% include "partials/_restaurant_card.html" %}</div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state panel"><i class="fa-solid fa-utensils"></i><h5>No restaurants yet</h5><p class="mb-0">Approved restaurants will appear here.</p></div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section pt-0">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+      <div>
+        <div class="eyebrow">Highway &amp; village flavours</div>
+        <h2 class="section-title">Popular dhabas</h2>
+        <p class="section-lead mb-0">Authentic food, charpai seating and warm hospitality.</p>
+      </div>
+      <a class="btn btn-soft" href="{% url 'restaurants:list' %}?type=dhaba">View all dhabas <i class="fa-solid fa-arrow-right ms-1"></i></a>
+    </div>
+    {% if dhabas %}
+    <div class="row g-4">
+      {% for r in dhabas %}
+      <div class="col-sm-6 col-lg-4">{% include "partials/_restaurant_card.html" %}</div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state panel"><i class="fa-solid fa-mug-hot"></i><h5>No dhabas yet</h5><p class="mb-0">Approved dhabas will appear here.</p></div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section pt-0">
+  <div class="container">
+    <div class="eyebrow">Where to eat</div>
+    <h2 class="section-title mb-4">Featured locations</h2>
+    {% if cities %}
+    <div class="row g-3">
+      {% for c in cities %}
+      <div class="col-6 col-md-4 col-lg-3">
+        <a class="city-card" href="{% url 'restaurants:list' %}?city={{ c.city|urlencode }}">
+          <span><i class="fa-solid fa-location-dot me-2" style="color:var(--brand);"></i><strong>{{ c.city }}</strong><br><span class="small text-muted-2">{{ c.restaurant_count }} place{{ c.restaurant_count|pluralize }}</span></span>
+          <i class="fa-solid fa-chevron-right text-muted-2"></i>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state panel"><i class="fa-solid fa-map-location-dot"></i><h5>Locations coming soon</h5></div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section pt-0">
+  <div class="container">
+    <div class="eyebrow">Simple &amp; quick</div>
+    <h2 class="section-title mb-4">How booking works</h2>
+    <div class="row g-4">
+      <div class="col-sm-6 col-lg-3"><div class="step-card"><div class="step-num">1</div><h5>Find a place</h5><p class="text-muted-2 mb-0 small">Search by city, area or cuisine. Filter by type, rating and live availability.</p></div></div>
+      <div class="col-sm-6 col-lg-3"><div class="step-card"><div class="step-num">2</div><h5>Pick date, time and guests</h5><p class="text-muted-2 mb-0 small">Choose from the real time slots inside the restaurant's opening hours.</p></div></div>
+      <div class="col-sm-6 col-lg-3"><div class="step-card"><div class="step-num">3</div><h5>Choose your table</h5><p class="text-muted-2 mb-0 small">We show only free tables that fit your group. Availability is checked again on our server.</p></div></div>
+      <div class="col-sm-6 col-lg-3"><div class="step-card"><div class="step-num">4</div><h5>Get your booking ID</h5><p class="text-muted-2 mb-0 small">The restaurant confirms your booking. Track everything from your dashboard.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section pt-0">
+  <div class="container">
+    <div class="eyebrow">Real guests</div>
+    <h2 class="section-title mb-4">What customers say</h2>
+    {% if reviews %}
+    <div class="row g-4">
+      {% for rv in reviews %}
+      <div class="col-md-6 col-lg-4">
+        <div class="review-card">
+          <div class="rating-star mb-2">
+            {% for i in "12345" %}{% if forloop.counter <= rv.rating %}<i class="fa-solid fa-star"></i>{% else %}<i class="fa-regular fa-star"></i>{% endif %}{% endfor %}
+          </div>
+          <p class="mb-3">"{{ rv.comment|truncatechars:170 }}"</p>
+          <div class="d-flex align-items-center gap-2">
+            <span class="rounded-circle d-inline-flex align-items-center justify-content-center" style="width:36px;height:36px;background:var(--brand-soft);color:var(--brand-dark);font-weight:700;">{{ rv.customer.display_name|slice:":1"|upper }}</span>
+            <div class="small"><strong>{{ rv.customer.display_name }}</strong><br><a href="{% url 'restaurants:detail' rv.restaurant.slug %}" class="text-muted-2 text-decoration-none">{{ rv.restaurant.name }}</a></div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state panel"><i class="fa-regular fa-comment-dots"></i><h5>No reviews yet</h5><p class="mb-0">Reviews from completed visits will appear here.</p></div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="container pb-2">
+  <div class="panel d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3" style="background: linear-gradient(120deg, #fff7ed, #ffffff); border-color: #fed7aa;">
+    <div>
+      <div class="eyebrow">For restaurant &amp; dhaba owners</div>
+      <h3 class="mb-1">Fill your empty tables. Grow with TableBook.</h3>
+      <p class="text-muted-2 mb-0">List your place, manage tables and time slots, and accept bookings from one simple dashboard.</p>
+    </div>
+    <div class="d-flex gap-2 flex-shrink-0">
+      <a class="btn btn-brand btn-lg" href="{% url 'accounts:register_owner' %}">List your restaurant</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

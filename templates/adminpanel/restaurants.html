@@ -1,0 +1,87 @@
+{% extends "dash_base.html" %}
+{% block title %}Restaurants - Admin panel - TableBook{% endblock %}
+{% block sidebar_title %}Admin panel{% endblock %}
+{% block sidebar %}{% include "adminpanel/_sidebar.html" %}{% endblock %}
+{% block dash_content %}
+<div class="dash-head">
+  <div>
+    <h1 class="dash-title">Restaurants &amp; dhabas</h1>
+    <p class="text-muted-2 mb-0">Approve new listings, reject invalid ones, and suspend or reactivate accounts.</p>
+  </div>
+</div>
+
+<form method="get" class="panel mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-4">
+      <label class="form-label" for="f-q">Search</label>
+      <input id="f-q" type="text" name="q" value="{{ q }}" class="form-control" placeholder="Restaurant, city, owner business">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label" for="f-status">Status</label>
+      <select id="f-status" name="status" class="form-select">
+        <option value="">All statuses</option>
+        {% for value, label in status_choices %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label" for="f-type">Type</label>
+      <select id="f-type" name="type" class="form-select">
+        <option value="">All types</option>
+        {% for value, label in type_choices %}<option value="{{ value }}" {% if rtype == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 d-grid"><button class="btn btn-brand"><i class="fa-solid fa-filter me-2"></i>Filter</button></div>
+  </div>
+</form>
+
+{% for r in page_obj %}
+<div class="panel mb-3">
+  <div class="d-flex flex-wrap justify-content-between gap-3">
+    <div class="flex-grow-1" style="min-width: 260px;">
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+        <h5 class="mb-0">{{ r.name }}</h5>
+        <span class="chip">{{ r.get_restaurant_type_display }}</span>
+        <span class="badge rounded-pill {% if r.status == 'approved' %}text-bg-success{% elif r.status == 'pending' %}text-bg-warning{% elif r.status == 'rejected' %}text-bg-danger{% else %}text-bg-secondary{% endif %}">{{ r.get_status_display }}</span>
+      </div>
+      <div class="small text-muted-2 mb-2">Owner: {{ r.owner.business_name }} ({{ r.owner.user.email }}) · Submitted {{ r.created_at|date:"d M Y" }}</div>
+      <div class="row g-2 small">
+        <div class="col-md-6"><span class="text-muted-2">Location:</span> {{ r.area }}, {{ r.city }}</div>
+        <div class="col-md-6"><span class="text-muted-2">Bookings:</span> {{ r.booking_count }}</div>
+        <div class="col-md-6"><span class="text-muted-2">Cuisines:</span> {% for c in r.cuisines.all %}{{ c.name }}{% if not forloop.last %}, {% endif %}{% empty %}Not set{% endfor %}</div>
+        <div class="col-md-6"><span class="text-muted-2">Phone:</span> {{ r.phone }}</div>
+        {% if r.admin_note %}<div class="col-12"><span class="text-muted-2">Last admin note:</span> {{ r.admin_note }}</div>{% endif %}
+      </div>
+      <div class="mt-2">
+        {% if r.status == 'approved' %}<a href="{% url 'restaurants:detail' r.slug %}" target="_blank" class="small fw-semibold text-decoration-none">Open public page <i class="fa-solid fa-arrow-up-right-from-square ms-1"></i></a>{% endif %}
+      </div>
+    </div>
+    <div style="min-width: 260px; max-width: 330px; width: 100%;">
+      <form method="post" action="{% url 'adminpanel:restaurant_action' r.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <label class="form-label small" for="rnote-{{ r.pk }}">Note to owner (optional)</label>
+        <input id="rnote-{{ r.pk }}" type="text" name="note" maxlength="255" class="form-control form-control-sm mb-2" placeholder="Reason or remark">
+        <div class="d-flex flex-wrap gap-2">
+          {% if r.status == 'pending' or r.status == 'rejected' %}
+          <button type="submit" name="action" value="approve" class="btn btn-brand btn-sm"><i class="fa-solid fa-check me-1"></i>Approve</button>
+          {% endif %}
+          {% if r.status == 'pending' or r.status == 'approved' %}
+          <button type="submit" name="action" value="reject" class="btn btn-soft btn-sm text-danger" onclick="return confirm('Reject {{ r.name|escapejs }}?');"><i class="fa-solid fa-xmark me-1"></i>Reject</button>
+          {% endif %}
+          {% if r.status == 'approved' %}
+          <button type="submit" name="action" value="suspend" class="btn btn-soft btn-sm" onclick="return confirm('Suspend {{ r.name|escapejs }}? Its public page will be hidden.');"><i class="fa-solid fa-ban me-1"></i>Suspend</button>
+          {% endif %}
+          {% if r.status == 'suspended' %}
+          <button type="submit" name="action" value="activate" class="btn btn-brand btn-sm"><i class="fa-solid fa-power-off me-1"></i>Activate</button>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% empty %}
+<div class="empty-state panel"><i class="fa-solid fa-store"></i><h5>No restaurants found</h5><p class="mb-0">Try a different filter.</p></div>
+{% endfor %}
+
+{% include "partials/_pagination.html" %}
+{% endblock %}

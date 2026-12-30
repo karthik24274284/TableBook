@@ -1,0 +1,86 @@
+{% extends "dash_base.html" %}
+{% block title %}Menu - {{ restaurant.name }} - TableBook{% endblock %}
+{% block sidebar_title %}Owner panel{% endblock %}
+{% block sidebar %}{% include "owner/_sidebar.html" %}{% endblock %}
+{% block dash_content %}
+<div class="dash-head">
+  <div>
+    <a href="{% url 'owner:restaurant_detail' restaurant.slug %}" class="small text-decoration-none"><i class="fa-solid fa-arrow-left me-1"></i>{{ restaurant.name }}</a>
+    <h1 class="dash-title mt-1">Menu</h1>
+    <p class="text-muted-2 mb-0">Organise dishes into categories. Customers see this menu on your public page.</p>
+  </div>
+  {% if categories %}<a href="{% url 'owner:menu_item_create' restaurant.slug %}" class="btn btn-brand"><i class="fa-solid fa-plus me-2"></i>Add menu item</a>{% endif %}
+</div>
+
+{% include "owner/_restaurant_tabs.html" %}
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="panel">
+      <h5 class="mb-3">Add menu category</h5>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="add_category">
+        <label class="form-label" for="{{ category_form.name.id_for_label }}">Name <span class="required-star">*</span></label>
+        {{ category_form.name }}{{ category_form.name.errors }}
+        <label class="form-label mt-3" for="{{ category_form.description.id_for_label }}">Short description</label>
+        {{ category_form.description }}{{ category_form.description.errors }}
+        <label class="form-label mt-3" for="{{ category_form.display_order.id_for_label }}">Display order</label>
+        {{ category_form.display_order }}{{ category_form.display_order.errors }}
+        <button type="submit" class="btn btn-brand w-100 mt-3"><i class="fa-solid fa-plus me-2"></i>Add category</button>
+      </form>
+      {% if not categories %}<div class="form-text mt-2">Start with categories like Starters, Main Course, Breads, Desserts and Drinks.</div>{% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    {% for cat in categories %}
+    <div class="panel mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+        <div>
+          <h5 class="mb-0">{{ cat.name }} <span class="chip ms-1">{{ cat.items.all|length }} item{{ cat.items.all|length|pluralize }}</span></h5>
+          {% if cat.description %}<div class="small text-muted-2 mt-1">{{ cat.description }}</div>{% endif %}
+        </div>
+        <div class="d-flex gap-2">
+          <a href="{% url 'owner:menu_item_create' restaurant.slug %}" class="btn btn-sm btn-brand"><i class="fa-solid fa-plus me-1"></i>Add item</a>
+          <form method="post" data-confirm="Delete category '{{ cat.name }}' and all its items?">{% csrf_token %}
+            <input type="hidden" name="action" value="delete_category"><input type="hidden" name="category_id" value="{{ cat.pk }}">
+            <button type="submit" class="btn btn-sm btn-soft text-danger"><i class="fa-regular fa-trash-can"></i></button>
+          </form>
+        </div>
+      </div>
+
+      {% for item in cat.items.all %}
+      <div class="d-flex flex-wrap align-items-center gap-3 py-3 border-top">
+        {% if item.image %}<img src="{{ item.image.url }}" alt="" class="menu-thumb">{% endif %}
+        <div class="flex-grow-1" style="min-width: 180px;">
+          <div class="fw-semibold"><span class="veg-dot {% if not item.is_veg %}nonveg-dot{% endif %}"></span>{{ item.name }}
+            {% if not item.is_available %}<span class="badge text-bg-secondary ms-1 fw-normal">Unavailable</span>{% endif %}
+          </div>
+          {% if item.description %}<div class="small text-muted-2">{{ item.description|truncatechars:110 }}</div>{% endif %}
+        </div>
+        <div class="fw-bold text-nowrap">₹{{ item.price|floatformat:2 }}</div>
+        <div class="d-flex gap-1">
+          <form method="post">{% csrf_token %}<input type="hidden" name="action" value="toggle_item"><input type="hidden" name="item_id" value="{{ item.pk }}">
+            <button type="submit" class="btn btn-sm btn-soft" title="{% if item.is_available %}Mark unavailable{% else %}Mark available{% endif %}"><i class="fa-solid {% if item.is_available %}fa-toggle-on{% else %}fa-toggle-off{% endif %} me-1"></i>{% if item.is_available %}On{% else %}Off{% endif %}</button>
+          </form>
+          <a href="{% url 'owner:menu_item_edit' restaurant.slug item.pk %}" class="btn btn-sm btn-soft"><i class="fa-solid fa-pen"></i></a>
+          <form method="post" data-confirm="Delete '{{ item.name }}' from the menu?">{% csrf_token %}<input type="hidden" name="action" value="delete_item"><input type="hidden" name="item_id" value="{{ item.pk }}">
+            <button type="submit" class="btn btn-sm btn-soft text-danger"><i class="fa-regular fa-trash-can"></i></button>
+          </form>
+        </div>
+      </div>
+      {% empty %}
+      <div class="border-top pt-3 small text-muted-2">No items in this category yet. Use "Add item" to add your first dish.</div>
+      {% endfor %}
+    </div>
+    {% empty %}
+    <div class="empty-state panel">
+      <i class="fa-solid fa-book-open"></i>
+      <h5>No menu categories yet</h5>
+      <p class="mb-0">Add a category (for example "Starters") using the form on the left. You can then add dishes with prices and photos.</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

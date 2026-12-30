@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% block title %}{{ restaurant.name }} - TableBook{% endblock %}
+{% block content %}
+<div class="container page-content">
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small mb-0">
+      <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Home</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'restaurants:list' %}?type={{ restaurant.restaurant_type }}">{{ restaurant.get_restaurant_type_display }}s</a></li>
+      <li class="breadcrumb-item active">{{ restaurant.name }}</li>
+    </ol>
+  </nav>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <!-- Cover -->
+      <div class="card-img-wrap mb-3" style="aspect-ratio: 16 / 8; border-radius: 22px; border: 1px solid var(--line);">
+        {% if restaurant.cover_image %}
+          <img src="{{ restaurant.cover_image.url }}" alt="{{ restaurant.name }}">
+        {% else %}
+          <span class="card-placeholder"><i class="fa-solid fa-utensils"></i></span>
+        {% endif %}
+        <span class="badge-float {% if restaurant.restaurant_type == 'dhaba' %}badge-dhaba{% else %}badge-restaurant{% endif %}">{{ restaurant.get_restaurant_type_display }}</span>
+      </div>
+
+      <!-- Title -->
+      <div class="panel mb-4">
+        <div class="d-flex flex-wrap justify-content-between gap-3">
+          <div>
+            <h1 class="mb-1" style="font-size: 2rem;">{{ restaurant.name }}</h1>
+            <div class="text-muted-2 mb-2"><i class="fa-solid fa-location-dot me-1"></i>{{ restaurant.address }}, {{ restaurant.area }}, {{ restaurant.city }} {{ restaurant.pincode }}</div>
+            <div class="d-flex flex-wrap gap-1 mb-3">
+              {% for c in restaurant.cuisines.all %}<span class="chip chip-brand">{{ c.name }}</span>{% endfor %}
+            </div>
+            <div class="d-flex flex-wrap gap-3 small">
+              {% if restaurant.phone %}<span><i class="fa-solid fa-phone me-1 text-muted-2"></i>{{ restaurant.phone }}</span>{% endif %}
+              <span><i class="fa-solid fa-indian-rupee-sign me-1 text-muted-2"></i>₹{{ restaurant.avg_cost_for_two|floatformat:0 }} for two</span>
+              <a href="https://www.openstreetmap.org/search?query={{ map_query|urlencode }}" target="_blank" rel="noopener" class="text-decoration-none"><i class="fa-solid fa-map-location-dot me-1"></i>View on map</a>
+            </div>
+          </div>
+          <div class="text-lg-end">
+            <div class="d-flex align-items-center gap-2 justify-content-lg-end mb-2">
+              <span class="badge-rating position-static" style="font-size: .9rem;">
+                {% if rating.count %}<i class="fa-solid fa-star"></i> {{ rating.average|floatformat:1 }} <span class="fw-normal text-muted-2">({{ rating.count }} review{{ rating.count|pluralize }})</span>{% else %}New{% endif %}
+              </span>
+            </div>
+            {% if user.is_authenticated and user.is_customer %}
+            <form method="post" action="{% url 'restaurants:favourite' restaurant.slug %}">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.path }}">
+              <button class="btn btn-sm {% if is_favourite %}btn-brand{% else %}btn-soft{% endif %}">
+                <i class="fa-{% if is_favourite %}solid{% else %}regular{% endif %} fa-heart me-1"></i>{% if is_favourite %}Saved to favourites{% else %}Add to favourites{% endif %}
+              </button>
+            </form>
+            {% else %}
+            <a href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}" class="btn btn-sm btn-soft"><i class="fa-regular fa-heart me-1"></i>Log in to save</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      {% if restaurant.description %}
+      <div class="panel mb-4">
+        <h4 class="mb-2">About</h4>
+        <p class="mb-0 text-muted-2">{{ restaurant.description|linebreaksbr }}</p>
+      </div>
+      {% endif %}
+
+      {% if restaurant.facility_labels %}
+      <div class="panel mb-4">
+        <h4 class="mb-3">Facilities</h4>
+        <div class="d-flex flex-wrap gap-2">
+          {% for f in restaurant.facility_labels %}
+          <span class="chip" style="font-size:.82rem; padding:.35rem .8rem;"><i class="fa-solid fa-circle-check me-1" style="color:var(--green);"></i>{{ f }}</span>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Gallery -->
+      {% if gallery %}
+      <div class="panel mb-4">
+        <h4 class="mb-3">Photos</h4>
+        <div class="row g-2 gallery-grid">
+          {% for img in gallery %}
+          <div class="col-6 col-md-4">
+            <img src="{{ img.image.url }}" alt="{{ img.caption|default:restaurant.name }}" loading="lazy">
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Menu -->
+      <div class="panel mb-4" id="menu">
+        <h4 class="mb-1">Menu</h4>
+        <p class="text-muted-2 small mb-2">Prices are in Indian Rupees (₹) and include the items only.</p>
+        {% for cat in categories %}
+          <h6 class="mt-4 mb-2" style="font-family:'Playfair Display',Georgia,serif; font-size:1.1rem;">{{ cat.name }}{% if cat.description %} <span class="text-muted-2 fw-normal small">{{ cat.description }}</span>{% endif %}</h6>
+          {% for item in cat.items.all %}
+          <div class="menu-row">
+            {% if item.image %}<img src="{{ item.image.url }}" class="menu-thumb" alt="{{ item.name }}">{% endif %}
+            <div class="flex-grow-1">
+              <div class="d-flex justify-content-between gap-3">
+                <span class="fw-semibold"><span class="veg-dot {% if not item.is_veg %}nonveg-dot{% endif %}"></span>{{ item.name }}{% if not item.is_available %} <span class="badge text-bg-secondary ms-1 fw-normal">Unavailable</span>{% endif %}</span>
+                <span class="fw-bold text-nowrap">₹{{ item.price|floatformat:0 }}</span>
+              </div>
+              {% if item.description %}<div class="small text-muted-2">{{ item.description }}</div>{% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        {% empty %}
+          <div class="empty-state"><i class="fa-solid fa-book-open"></i><h5>Menu coming soon</h5><p class="mb-0">The restaurant has not added its menu yet.</p></div>
+        {% endfor %}
+      </div>
+
+      <!-- Reviews -->
+      <div class="panel" id="reviews">
+        <h4 class="mb-3">Guest reviews</h4>
+        {% if rating.count %}
+        <div class="row g-4 align-items-center mb-3">
+          <div class="col-md-4 text-center">
+            <div style="font-size: 2.8rem; font-weight: 800; line-height: 1;">{{ rating.average|floatformat:1 }}</div>
+            <div class="rating-star my-1">
+              {% for i in "12345" %}{% if forloop.counter <= rating.average %}<i class="fa-solid fa-star"></i>{% else %}<i class="fa-regular fa-star"></i>{% endif %}{% endfor %}
+            </div>
+            <div class="small text-muted-2">{{ rating.count }} review{{ rating.count|pluralize }}</div>
+          </div>
+          <div class="col-md-8">
+            {% for row in rating_breakdown %}
+            <div class="d-flex align-items-center gap-2 mb-2 small">
+              <span style="width: 52px;">{{ row.stars }} star</span>
+              <div class="rating-bar flex-grow-1"><span style="width: {{ row.pct }}%;"></span></div>
+              <span class="text-muted-2" style="width: 30px; text-align:right;">{{ row.count }}</span>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+        {% for rv in reviews %}
+        <div class="border-top py-3">
+          <div class="d-flex flex-wrap justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-2">
+              <span class="rounded-circle d-inline-flex align-items-center justify-content-center" style="width:36px;height:36px;background:var(--brand-soft);color:var(--brand-dark);font-weight:700;">{{ rv.customer.display_name|slice:":1"|upper }}</span>
+              <div class="small"><strong>{{ rv.customer.display_name }}</strong><br><span class="text-muted-2">{{ rv.created_at|date:"d M Y" }}</span></div>
+            </div>
+            <div class="rating-star small">
+              {% for i in "12345" %}{% if forloop.counter <= rv.rating %}<i class="fa-solid fa-star"></i>{% else %}<i class="fa-regular fa-star"></i>{% endif %}{% endfor %}
+            </div>
+          </div>
+          {% if rv.comment %}<p class="mt-2 mb-0">{{ rv.comment }}</p>{% endif %}
+        </div>
+        {% empty %}
+        <div class="empty-state"><i class="fa-regular fa-comment-dots"></i><h5>No reviews yet</h5><p class="mb-0">Reviews from completed visits will appear here.</p></div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Right column -->
+    <div class="col-lg-4">
+      <div class="booking-widget sticky-lg mb-4" id="booking-widget" data-booking-widget data-api-url="{% url 'restaurants:availability' restaurant.slug %}">
+        <h4 class="mb-1">Book a table</h4>
+        <p class="text-muted-2 small mb-3">Each booking holds the table for {{ restaurant.booking_duration_minutes }} minutes.</p>
+        <form method="get" action="{% url 'restaurants:book' restaurant.slug %}">
+          <label class="form-label" for="booking-date">Date</label>
+          <input type="date" id="booking-date" name="date" class="form-control mb-3" value="{{ slots_date|date:'Y-m-d' }}" min="{{ today|date:'Y-m-d' }}" max="{{ max_date|date:'Y-m-d' }}" required>
+
+          <label class="form-label" for="booking-slot">Time slot</label>
+          <select id="booking-slot" name="time" class="form-select mb-1" required>
+            <option value="">Choose a time slot</option>
+            {% for value, label in slots %}<option value="{{ value|time:'H:i' }}">{{ label }}</option>{% endfor %}
+          </select>
+          <div id="booking-slot-status" class="small mt-2 mb-3 text-muted-2">{% if slots %}Times shown are for {{ slots_date|date:"D, d M" }}. Pick another date to see more times.{% else %}No free slots on {{ slots_date|date:"D, d M" }}. Pick another date.{% endif %}</div>
+
+          <label class="form-label" for="booking-guests">Guests</label>
+          <select id="booking-guests" name="guests" class="form-select mb-3" required>
+            {% for g in guests_range %}<option value="{{ g }}">{{ g }} guest{{ g|pluralize }}</option>{% endfor %}
+          </select>
+
+          <button type="submit" id="booking-check-btn" class="btn btn-brand btn-lg w-100" {% if not slots %}disabled{% endif %}>
+            <i class="fa-regular fa-calendar-check me-2"></i>Check availability
+          </button>
+        </form>
+        <p class="small text-muted-2 mb-0 mt-3"><i class="fa-solid fa-shield-halved me-1"></i>No payment now. You pay at the restaurant.</p>
+        {% if today_hours and today.is_closed %}
+        <div class="alert alert-warning small mt-3 mb-0 py-2">The restaurant is closed today ({{ today_hours.day_name }}).</div>
+        {% endif %}
+      </div>
+
+      <div class="panel mb-4">
+        <h5 class="mb-3"><i class="fa-regular fa-clock me-2" style="color:var(--brand);"></i>Opening hours</h5>
+        {% for h in hours %}
+        <div class="hours-row {% if h.day_of_week == weekday %}today{% endif %}">
+          <span>{{ h.day_name }}</span>
+          <span>{% if h.is_closed %}<span class="text-muted-2">Closed</span>{% else %}{{ h.open_time|time:"g:i A" }} - {{ h.close_time|time:"g:i A" }}{% endif %}</span>
+        </div>
+        {% empty %}
+        <p class="small text-muted-2 mb-0">Opening hours are not published yet.</p>
+        {% endfor %}
+        <div class="small text-muted-2 mt-3"><i class="fa-solid fa-circle-info me-1"></i>Tables can be booked up to {{ restaurant.advance_booking_days }} days in advance. Time slots start every {{ restaurant.slot_interval_minutes }} minutes.</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

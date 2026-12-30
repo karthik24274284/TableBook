@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% block title %}Register your business - TableBook{% endblock %}
+{% block content %}
+<div class="container auth-wrap">
+  <div class="auth-shell auth-shell-wide">
+    <aside class="auth-brand">
+      <div class="auth-brand-body">
+        <span class="auth-badge"><i class="fa-solid fa-store"></i> For restaurant &amp; dhaba owners</span>
+        <h2>Fill more tables, every day.</h2>
+        <p class="auth-lead">Join TableBook and take real table reservations from customers in your city.</p>
+        <div class="small text-uppercase fw-semibold mb-2" style="letter-spacing: .08em; color: #fdba74;">What happens next</div>
+        <ol class="auth-steps">
+          <li>
+            <span class="auth-step-num">1</span>
+            <div><strong>Submit your business details</strong><span class="auth-point-text">Takes about two minutes. No paperwork needed.</span></div>
+          </li>
+          <li>
+            <span class="auth-step-num">2</span>
+            <div><strong>Admin verifies your business</strong><span class="auth-point-text">You get a notification on your dashboard and email.</span></div>
+          </li>
+          <li>
+            <span class="auth-step-num">3</span>
+            <div><strong>Publish and take bookings</strong><span class="auth-point-text">Add your tables, menu, photos and timings.</span></div>
+          </li>
+        </ol>
+        <div class="auth-brand-foot">
+          <span><i class="fa-solid fa-shield-halved"></i>Verified listings only</span>
+          <span><i class="fa-solid fa-headset"></i>Support: 9 AM - 9 PM, all days</span>
+        </div>
+      </div>
+    </aside>
+
+    <section class="auth-form">
+      <div class="auth-form-head">
+        <span class="eyebrow">Owner sign up</span>
+        <h1>Register your business</h1>
+        <p>Fields marked <span class="required-star">*</span> are required. Your listing goes live after admin verification.</p>
+        {% if form.password1 %}
+          <p class="small text-muted-2 mb-0">Already have a customer account? Log in with Google or your password on the <a href="{% url 'accounts:login' %}">Customer login</a> first. Then open this page. You do not need a new password. Or use the same email and password here.</p>
+        {% else %}
+          <p class="small text-muted-2 mb-0">You are logged in as <strong>{{ request.user.username }}</strong>. Submitting this form adds owner access to this account. Your email stays the same.</p>
+        {% endif %}
+      </div>
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger py-2">{% for error in form.non_field_errors %}{{ error }}<br>{% endfor %}</div>
+        {% endif %}
+
+        <div class="section-label"><span class="step-dot">1</span>{% if form.password1 %}Login details <small>How you sign in to Hotel Management</small>{% else %}Account details <small>Used for your Hotel Management login</small>{% endif %}</div>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <div class="field">
+              <label class="form-label" for="{{ form.username.id_for_label }}">Username <span class="required-star">*</span></label>
+              <div class="input-icon"><i class="fa-solid fa-at"></i>{{ form.username }}</div>
+              {{ form.username.errors }}
+              <div class="form-text">{{ form.username.help_text }}</div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="field">
+              <label class="form-label" for="{{ form.email.id_for_label }}">Email <span class="required-star">*</span></label>
+              <div class="input-icon"><i class="fa-regular fa-envelope"></i>{{ form.email }}</div>
+              {{ form.email.errors }}
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="field">
+              <label class="form-label" for="{{ form.phone.id_for_label }}">Phone <span class="required-star">*</span></label>
+              <div class="input-icon"><i class="fa-solid fa-phone"></i>{{ form.phone }}</div>
+              {{ form.phone.errors }}
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="field">
+              <label class="form-label" for="{{ form.first_name.id_for_label }}">First name</label>
+              <div class="input-icon"><i class="fa-regular fa-user"></i>{{ form.first_name }}</div>
+              {{ form.first_name.errors }}
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="field">
+              <label class="form-label" for="{{ form.last_name.id_for_label }}">Last name</label>
+              <div class="input-icon"><i class="fa-regular fa-user"></i>{{ form.last_name }}</div>
+              {{ form.last_name.errors }}
+            </div>
+          </div>
+          {% if form.password1 %}
+          <div class="col-md-6">
+            <div class="field">
+              <label class="form-label" for="{{ form.password1.id_for_label }}">Password <span class="required-star">*</span></label>
+              <div class="input-icon password-field">
+                <i class="fa-solid fa-lock"></i>{{ form.password1 }}
+                <button type="button" class="password-toggle" data-password-toggle="{{ form.password1.id_for_label }}" aria-label="Show password"><i class="fa-regular fa-eye"></i></button>
+              </div>
+              {{ form.password1.errors }}
+              <div class="form-text">{{ form.password1.help_text }}</div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="field">
+              <label class="form-label" for="{{ form.password2.id_for_label }}">Confirm password <span class="required-star">*</span></label>
+              <div class="input-icon password-field">
+                <i class="fa-solid fa-lock"></i>{{ form.password2 }}
+                <button type="button" class="password-toggle" data-password-toggle="{{ form.password2.id_for_label }}" aria-label="Show password"><i class="fa-regular fa-eye"></i></button>
+              </div>
+              {{ form.password2.errors }}
+            </div>
+          </div>
+          {% endif %}
+        </div>
+
+        <div class="section-label"><span class="step-dot">2</span>Business details <small>Shown on your listing after verification</small></div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="field">
+              <label class="form-label" for="{{ form.business_name.id_for_label }}">Business name <span class="required-star">*</span></label>
+              <div class="input-icon"><i class="fa-solid fa-store"></i>{{ form.business_name }}</div>
+              {{ form.business_name.errors }}
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="field">
+              <label class="form-label" for="{{ form.contact_person.id_for_label }}">Contact person <span class="required-star">*</span></label>
+              <div class="input-icon"><i class="fa-regular fa-id-badge"></i>{{ form.contact_person }}</div>
+              {{ form.contact_person.errors }}
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="field">
+              <label class="form-label" for="{{ form.address.id_for_label }}">Business address <span class="required-star">*</span></label>
+              <div class="input-icon"><i class="fa-solid fa-location-dot"></i>{{ form.address }}</div>
+              {{ form.address.errors }}
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="field">
+              <label class="form-label" for="{{ form.city.id_for_label }}">City <span class="required-star">*</span></label>
+              <div class="input-icon"><i class="fa-solid fa-city"></i>{{ form.city }}</div>
+              {{ form.city.errors }}
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="field">
+              <label class="form-label" for="{{ form.state.id_for_label }}">State <span class="required-star">*</span></label>
+              <div class="input-icon"><i class="fa-solid fa-map"></i>{{ form.state }}</div>
+              {{ form.state.errors }}
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="field">
+              <label class="form-label" for="{{ form.pincode.id_for_label }}">PIN code <span class="required-star">*</span></label>
+              <div class="input-icon"><i class="fa-solid fa-hashtag"></i>{{ form.pincode }}</div>
+              {{ form.pincode.errors }}
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-brand btn-lg auth-submit"><i class="fa-solid fa-paper-plane me-2"></i>Submit for verification</button>
+        <p class="auth-note">After approval, add your restaurant, dining tables, menu and photos from your dashboard.</p>
+      </form>
+
+      <div class="auth-alt">
+        <div>Already registered? <a href="{% url 'owner:login' %}" class="fw-semibold">Hotel management login</a></div>
+        <div class="auth-switch">
+          <a href="{% url 'accounts:register' %}" class="auth-pill"><i class="fa-solid fa-user-plus"></i>Customer sign up</a>
+          <a href="{% url 'accounts:login' %}" class="auth-pill"><i class="fa-regular fa-user"></i>Customer login</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

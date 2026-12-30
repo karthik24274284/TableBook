@@ -1,0 +1,10 @@
+{% with vn=request.resolver_match.view_name %}
+<a href="{% url 'adminpanel:dashboard' %}" class="{% if vn == 'adminpanel:dashboard' %}active{% endif %}"><i class="fa-solid fa-gauge-high"></i>Dashboard</a>
+<a href="{% url 'adminpanel:owners' %}" class="{% if vn == 'adminpanel:owners' %}active{% endif %}"><i class="fa-solid fa-user-check"></i>Owner verification</a>
+<a href="{% url 'adminpanel:restaurants' %}" class="{% if vn == 'adminpanel:restaurants' %}active{% endif %}"><i class="fa-solid fa-store"></i>Restaurants</a>
+<a href="{% url 'adminpanel:customers' %}" class="{% if vn == 'adminpanel:customers' %}active{% endif %}"><i class="fa-solid fa-users"></i>Customers</a>
+<a href="{% url 'adminpanel:bookings' %}" class="{% if vn == 'adminpanel:bookings' %}active{% endif %}"><i class="fa-regular fa-calendar-check"></i>Bookings</a>
+<a href="{% url 'adminpanel:reviews' %}" class="{% if vn == 'adminpanel:reviews' %}active{% endif %}"><i class="fa-regular fa-star"></i>Reviews</a>
+<a href="{% url 'adminpanel:complaints' %}" class="{% if vn == 'adminpanel:complaints' %}active{% endif %}"><i class="fa-solid fa-headset"></i>Complaints</a>
+<a href="{% url 'adminpanel:analytics' %}" class="{% if vn == 'adminpanel:analytics' %}active{% endif %}"><i class="fa-solid fa-chart-pie"></i>Analytics</a>
+{% endwith %}

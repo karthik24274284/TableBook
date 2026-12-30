@@ -1,0 +1,11 @@
+{% with un=request.resolver_match.url_name %}
+<ul class="nav nav-pills gap-2 mb-4 flex-wrap">
+  <li class="nav-item"><a class="nav-link {% if un == 'restaurant_detail' %}active btn-brand text-white{% else %}btn-soft{% endif %}" href="{% url 'owner:restaurant_detail' restaurant.slug %}"><i class="fa-solid fa-circle-info me-1"></i>Overview</a></li>
+  <li class="nav-item"><a class="nav-link {% if un == 'restaurant_edit' %}active btn-brand text-white{% else %}btn-soft{% endif %}" href="{% url 'owner:restaurant_edit' restaurant.slug %}"><i class="fa-solid fa-pen me-1"></i>Edit info</a></li>
+  <li class="nav-item"><a class="nav-link {% if un == 'images' %}active btn-brand text-white{% else %}btn-soft{% endif %}" href="{% url 'owner:images' restaurant.slug %}"><i class="fa-regular fa-images me-1"></i>Photos</a></li>
+  <li class="nav-item"><a class="nav-link {% if un == 'menu' or un == 'menu_item_create' or un == 'menu_item_edit' %}active btn-brand text-white{% else %}btn-soft{% endif %}" href="{% url 'owner:menu' restaurant.slug %}"><i class="fa-solid fa-book-open me-1"></i>Menu</a></li>
+  <li class="nav-item"><a class="nav-link {% if un == 'tables' %}active btn-brand text-white{% else %}btn-soft{% endif %}" href="{% url 'owner:tables' restaurant.slug %}"><i class="fa-solid fa-chair me-1"></i>Tables</a></li>
+  <li class="nav-item"><a class="nav-link {% if un == 'hours' %}active btn-brand text-white{% else %}btn-soft{% endif %}" href="{% url 'owner:hours' restaurant.slug %}"><i class="fa-regular fa-clock me-1"></i>Opening hours</a></li>
+  <li class="nav-item"><a class="nav-link {% if un == 'blocks' %}active btn-brand text-white{% else %}btn-soft{% endif %}" href="{% url 'owner:blocks' restaurant.slug %}"><i class="fa-solid fa-ban me-1"></i>Blocked tables</a></li>
+</ul>
+{% endwith %}

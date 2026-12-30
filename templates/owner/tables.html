@@ -1,0 +1,73 @@
+{% extends "dash_base.html" %}
+{% block title %}Tables - {{ restaurant.name }} - TableBook{% endblock %}
+{% block sidebar_title %}Owner panel{% endblock %}
+{% block sidebar %}{% include "owner/_sidebar.html" %}{% endblock %}
+{% block dash_content %}
+<div class="dash-head">
+  <div>
+    <a href="{% url 'owner:restaurant_detail' restaurant.slug %}" class="small text-decoration-none"><i class="fa-solid fa-arrow-left me-1"></i>{{ restaurant.name }}</a>
+    <h1 class="dash-title mt-1">Tables</h1>
+    <p class="text-muted-2 mb-0">Customers can book only active tables with enough seats. Inactive tables are never offered.</p>
+  </div>
+</div>
+
+{% include "owner/_restaurant_tabs.html" %}
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="panel">
+      <h5 class="mb-3">Add a table</h5>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="add">
+        <label class="form-label" for="{{ form.name.id_for_label }}">Table name <span class="required-star">*</span></label>
+        {{ form.name }}{{ form.name.errors }}
+        <label class="form-label mt-3" for="{{ form.capacity.id_for_label }}">Seating capacity <span class="required-star">*</span></label>
+        {{ form.capacity }}{{ form.capacity.errors }}
+        <label class="form-label mt-3" for="{{ form.location.id_for_label }}">Location</label>
+        {{ form.location }}{{ form.location.errors }}
+        <div class="form-check mt-3">{{ form.is_active }}<label class="form-check-label ms-1" for="{{ form.is_active.id_for_label }}">Active (can be booked)</label></div>
+        <button type="submit" class="btn btn-brand w-100 mt-3"><i class="fa-solid fa-plus me-2"></i>Add table</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="panel p-0 overflow-hidden">
+      {% if tables %}
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead><tr><th>Table</th><th>Seats</th><th>Location</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+          <tbody>
+            {% for t in tables %}
+            <tr>
+              <td class="fw-semibold">{{ t.name }}</td>
+              <td><i class="fa-solid fa-user-group me-1 text-muted-2"></i>{{ t.capacity }}</td>
+              <td>{{ t.get_location_display }}</td>
+              <td>{% if t.is_active %}<span class="badge rounded-pill text-bg-success">Active</span>{% else %}<span class="badge rounded-pill text-bg-secondary">Inactive</span>{% endif %}</td>
+              <td class="text-end">
+                <div class="d-inline-flex gap-1">
+                  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="toggle"><input type="hidden" name="table_id" value="{{ t.pk }}">
+                    <button type="submit" class="btn btn-sm btn-soft">{% if t.is_active %}Deactivate{% else %}Activate{% endif %}</button>
+                  </form>
+                  <form method="post" data-confirm="Delete table '{{ t.name }}'? Tables with bookings cannot be deleted.">{% csrf_token %}<input type="hidden" name="action" value="delete"><input type="hidden" name="table_id" value="{{ t.pk }}">
+                    <button type="submit" class="btn btn-sm btn-soft text-danger"><i class="fa-regular fa-trash-can"></i></button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <i class="fa-solid fa-chair"></i>
+        <h5>No tables yet</h5>
+        <p class="mb-0">Add your tables with their seating capacity. Customers cannot book until you have at least one active table, opening hours and an approved listing.</p>
+      </div>
+      {% endif %}
+    </div>
+    <div class="small text-muted-2 mt-3"><i class="fa-solid fa-circle-info me-1"></i>A table with bookings cannot be deleted (booking history is kept). Deactivate it instead, or block it for a date under "Blocked tables".</div>
+  </div>
+</div>
+{% endblock %}

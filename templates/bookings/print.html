@@ -1,0 +1,49 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Booking {{ booking.booking_id }} - TableBook</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    .print-sheet { max-width: 720px; margin: 2rem auto; background: #fff; border-radius: 18px; border: 1px solid #ece5dc; padding: 2.2rem; }
+    .row-line { display: flex; justify-content: space-between; padding: .55rem 0; border-bottom: 1px dashed #ece5dc; font-size: .95rem; }
+    .row-line:last-child { border-bottom: 0; }
+    .brand { display: flex; align-items: center; gap: .6rem; font-weight: 800; font-size: 1.3rem; }
+    .brand-mark { width: 38px; height: 38px; border-radius: 11px; background: #c2410c; color: #fff; display: inline-grid; place-items: center; }
+    h1 { font-size: 1.5rem; margin: .4rem 0 .2rem; }
+    .muted { color: #78716c; font-size: .85rem; }
+    @media print { .print-sheet { border: 0; margin: 0; padding: .5rem; max-width: none; } .no-print { display: none !important; } }
+  </style>
+</head>
+<body>
+<div class="print-sheet">
+  <div class="d-flex justify-content-between align-items-start" style="display:flex; justify-content:space-between;">
+    <div class="brand"><span class="brand-mark">🍽</span> TableBook</div>
+    <div class="muted" style="text-align:right;">Generated on<br>{% now "d M Y, g:i A" %}</div>
+  </div>
+  <hr style="border-color:#ece5dc; margin: 1.2rem 0;">
+  <div class="muted">BOOKING CONFIRMATION</div>
+  <h1>Booking ID: {{ booking.booking_id }}</h1>
+  <div style="margin: .6rem 0 1.2rem;"><strong style="font-size:1.05rem;">{{ booking.restaurant.name }}</strong> <span class="muted">({{ booking.restaurant.get_restaurant_type_display }})</span><br>
+  <span class="muted">{{ booking.restaurant.address }}, {{ booking.restaurant.area }}, {{ booking.restaurant.city }} {{ booking.restaurant.pincode }}<br>Phone: {{ booking.restaurant.phone }}</span></div>
+
+  <div class="row-line"><span>Guest name</span><strong>{{ booking.customer.display_name }}</strong></div>
+  <div class="row-line"><span>Date</span><strong>{{ booking.date|date:"l, d F Y" }}</strong></div>
+  <div class="row-line"><span>Time</span><strong>{{ booking.start_time|time:"g:i A" }} - {{ booking.end_time|time:"g:i A" }}</strong></div>
+  <div class="row-line"><span>Table</span><strong>{{ booking.table.name }} ({{ booking.table.get_location_display }}, seats {{ booking.table.capacity }})</strong></div>
+  <div class="row-line"><span>Guests</span><strong>{{ booking.guests }}</strong></div>
+  <div class="row-line"><span>Status</span><strong>{{ booking.get_status_display|upper }}</strong></div>
+  {% if booking.special_request %}<div class="row-line"><span>Special request</span><strong style="max-width:60%; text-align:right;">{{ booking.special_request }}</strong></div>{% endif %}
+  <div class="row-line"><span>Estimated bill</span><strong>₹{{ booking.estimated_cost }} (approximate, food only)</strong></div>
+  <div class="row-line"><span>Payment</span><strong>Pay at the restaurant</strong></div>
+
+  <p class="muted" style="margin-top:1.4rem;">Please show this confirmation at the restaurant. To cancel, open the booking in your TableBook dashboard. Cancellation rules apply. TableBook never asks for card details.</p>
+</div>
+<div class="no-print" style="text-align:center; margin-bottom: 2rem;">
+  <button onclick="window.print()" style="background:#c2410c;color:#fff;border:0;border-radius:999px;padding:.7rem 1.6rem;font-weight:600;cursor:pointer;">Print this confirmation</button>
+  <a href="{% url 'bookings:detail' booking.booking_id %}" style="margin-left:.6rem;color:#9a3412;">Back to booking</a>
+</div>
+</body>
+</html>

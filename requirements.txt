@@ -1,0 +1,11 @@
+# TableBook - Python dependencies
+Django>=5.2,<7.0
+Pillow>=10.0
+python-dotenv>=1.0
+
+# PostgreSQL driver (also used for Supabase).
+psycopg[binary]>=3.2
+
+# Cloudinary media storage (optional; used when CLOUDINARY_* env vars are set).
+cloudinary>=1.40
+django-cloudinary-storage>=0.3

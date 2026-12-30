@@ -1,0 +1,157 @@
+{% extends "dash_base.html" %}
+{% block title %}Analytics - Admin panel - TableBook{% endblock %}
+{% block sidebar_title %}Admin panel{% endblock %}
+{% block sidebar %}{% include "adminpanel/_sidebar.html" %}{% endblock %}
+{% block dash_content %}
+<div class="dash-head">
+  <div>
+    <h1 class="dash-title">Platform analytics</h1>
+    <p class="text-muted-2 mb-0">Bookings, users, ratings and listings over time.</p>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="stat-card"><span class="stat-icon icon-blue"><i class="fa-solid fa-users"></i></span><div><div class="stat-value">{{ summary.customers }}</div><div class="stat-label">Customers</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat-card"><span class="stat-icon icon-green"><i class="fa-solid fa-store"></i></span><div><div class="stat-value">{{ summary.restaurants }}</div><div class="stat-label">Listings ({{ summary.owners }} owners)</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat-card"><span class="stat-icon icon-orange"><i class="fa-regular fa-calendar-check"></i></span><div><div class="stat-value">{{ summary.bookings }}</div><div class="stat-label">Bookings · {{ completion_rate }}% accepted or completed</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat-card"><span class="stat-icon icon-amber"><i class="fa-solid fa-star"></i></span><div><div class="stat-value">{% if summary.avg_rating %}{{ summary.avg_rating|floatformat:1 }}{% else %}-{% endif %}</div><div class="stat-label">Avg rating ({{ summary.reviews }} reviews)</div></div></div></div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-xl-8">
+    <div class="panel h-100">
+      <h5 class="mb-1">Bookings per month</h5>
+      <p class="small text-muted-2 mb-3">Pending, confirmed and completed bookings by reservation date.</p>
+      <canvas id="monthlyChart" height="120"></canvas>
+    </div>
+  </div>
+  <div class="col-xl-4">
+    <div class="panel h-100">
+      <h5 class="mb-1">Bookings by status</h5>
+      <p class="small text-muted-2 mb-3">Share of each booking status.</p>
+      <canvas id="statusChart" height="190"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-4">
+    <div class="panel h-100">
+      <h5 class="mb-1">Ratings given</h5>
+      <p class="small text-muted-2 mb-3">Number of visible reviews per star rating.</p>
+      <canvas id="ratingChart" height="170"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="panel h-100">
+      <h5 class="mb-1">Listing types</h5>
+      <p class="small text-muted-2 mb-3">Restaurants vs dhabas on the platform.</p>
+      <canvas id="typeChart" height="170"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="panel h-100">
+      <h5 class="mb-1">New customers</h5>
+      <p class="small text-muted-2 mb-3">Customer sign-ups in the last 6 months.</p>
+      <canvas id="signupChart" height="170"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="panel h-100">
+      <h5 class="mb-3">Top restaurants by bookings</h5>
+      {% if top_restaurants %}
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead><tr><th>Restaurant</th><th>City</th><th>Type</th><th>Bookings</th><th>Rating</th></tr></thead>
+          <tbody>
+            {% for r in top_restaurants %}
+            <tr>
+              <td class="fw-semibold">{{ r.name }}</td>
+              <td>{{ r.city }}</td>
+              <td>{{ r.get_restaurant_type_display }}</td>
+              <td>{{ r.booking_count }}</td>
+              <td>{% if r.avg_rating %}<i class="fa-solid fa-star rating-star"></i> {{ r.avg_rating|floatformat:1 }}{% else %}-{% endif %}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="small text-muted-2 mb-0">No bookings yet.</p>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="panel h-100">
+      <h5 class="mb-3">Most active cities</h5>
+      {% if city_rows %}
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead><tr><th>City</th><th>Listings</th><th>Bookings</th></tr></thead>
+          <tbody>
+            {% for row in city_rows %}
+            <tr><td class="fw-semibold">{{ row.city }}</td><td>{{ row.restaurant_count }}</td><td>{{ row.booking_count }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="small text-muted-2 mb-0">No listings yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+{{ status_labels|json_script:"status-labels" }}
+{{ status_counts|json_script:"status-counts" }}
+{{ monthly_labels|json_script:"monthly-labels" }}
+{{ monthly_counts|json_script:"monthly-counts" }}
+{{ rating_counts|json_script:"rating-counts" }}
+{{ type_labels|json_script:"type-labels" }}
+{{ type_counts|json_script:"type-counts" }}
+{{ signup_labels|json_script:"signup-labels" }}
+{{ signup_counts|json_script:"signup-counts" }}
+<script>
+(function () {
+  if (typeof Chart === "undefined") return;
+  function data(id) { return JSON.parse(document.getElementById(id).textContent); }
+  function make(id, config) { var el = document.getElementById(id); if (el) new Chart(el, config); }
+
+  make("monthlyChart", {
+    type: "line",
+    data: { labels: data("monthly-labels"), datasets: [{ label: "Bookings", data: data("monthly-counts"), borderColor: "#c2410c", backgroundColor: "rgba(194,65,12,0.12)", fill: true, tension: 0.35, borderWidth: 2.5, pointRadius: 3 }] },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { grid: { display: false } } } }
+  });
+
+  make("statusChart", {
+    type: "doughnut",
+    data: { labels: data("status-labels"), datasets: [{ data: data("status-counts"), backgroundColor: ["#f59e0b", "#16a34a", "#dc2626", "#78716c", "#2563eb"], borderWidth: 2, borderColor: "#fff" }] },
+    options: { responsive: true, cutout: "62%", plugins: { legend: { position: "bottom", labels: { boxWidth: 12, padding: 12 } } } }
+  });
+
+  make("ratingChart", {
+    type: "bar",
+    data: { labels: ["1 star", "2 stars", "3 stars", "4 stars", "5 stars"], datasets: [{ label: "Reviews", data: data("rating-counts"), backgroundColor: ["#dc2626", "#f97316", "#f59e0b", "#84cc16", "#16a34a"], borderRadius: 8, maxBarThickness: 38 }] },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { grid: { display: false } } } }
+  });
+
+  make("typeChart", {
+    type: "doughnut",
+    data: { labels: data("type-labels"), datasets: [{ data: data("type-counts"), backgroundColor: ["#c2410c", "#f59e0b"], borderWidth: 2, borderColor: "#fff" }] },
+    options: { responsive: true, cutout: "62%", plugins: { legend: { position: "bottom", labels: { boxWidth: 12, padding: 12 } } } }
+  });
+
+  make("signupChart", {
+    type: "bar",
+    data: { labels: data("signup-labels"), datasets: [{ label: "New customers", data: data("signup-counts"), backgroundColor: "rgba(37, 99, 235, 0.75)", borderRadius: 8, maxBarThickness: 36 }] },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { grid: { display: false } } } }
+  });
+})();
+</script>
+{% endblock %}

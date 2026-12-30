@@ -1,0 +1,8 @@
+{% with vn=request.resolver_match.view_name un=request.resolver_match.url_name %}
+<a href="{% url 'owner:dashboard' %}" class="{% if vn == 'owner:dashboard' %}active{% endif %}"><i class="fa-solid fa-gauge-high"></i>Dashboard</a>
+<a href="{% url 'owner:restaurants' %}" class="{% if un == 'restaurants' or un == 'restaurant_create' or un == 'restaurant_detail' or un == 'restaurant_edit' or un == 'images' or un == 'menu' or un == 'menu_item_create' or un == 'menu_item_edit' or un == 'tables' or un == 'hours' or un == 'blocks' %}active{% endif %}"><i class="fa-solid fa-store"></i>My restaurants</a>
+<a href="{% url 'owner_bookings:list' %}" class="{% if vn == 'owner_bookings:list' or vn == 'owner_bookings:detail' %}active{% endif %}"><i class="fa-regular fa-calendar-check"></i>Bookings</a>
+<a href="{% url 'owner:reviews' %}" class="{% if vn == 'owner:reviews' %}active{% endif %}"><i class="fa-regular fa-star"></i>Reviews</a>
+<a href="{% url 'owner:profile' %}" class="{% if vn == 'owner:profile' %}active{% endif %}"><i class="fa-solid fa-id-card"></i>Business profile</a>
+<a href="{% url 'reviews:complaints' %}"><i class="fa-solid fa-headset"></i>Support</a>
+{% endwith %}

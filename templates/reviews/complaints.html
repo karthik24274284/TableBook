@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Support &amp; complaints - TableBook{% endblock %}
+{% block content %}
+<div class="container page-content" style="max-width: 900px;">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+    <div>
+      <div class="eyebrow">Support</div>
+      <h1 class="section-title">My complaints</h1>
+      <p class="section-lead mb-0">Raise an issue about a booking or a restaurant. Our team replies here.</p>
+    </div>
+    <a href="{% url 'reviews:complaint_create' %}" class="btn btn-brand"><i class="fa-solid fa-plus me-2"></i>New complaint</a>
+  </div>
+
+  {% for c in complaints %}
+  <div class="panel mb-3">
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+      <div>
+        <span class="fw-bold">#{{ c.pk }} {{ c.subject }}</span>
+        {% if c.restaurant %}<span class="chip ms-1">{{ c.restaurant.name }}</span>{% endif %}
+      </div>
+      <span class="badge rounded-pill text-bg-{{ c.status_css }}">{{ c.get_status_display }}</span>
+    </div>
+    <p class="mb-2 small text-muted-2">Submitted {{ c.created_at|date:"d M Y, g:i A" }}</p>
+    <p>{{ c.message|linebreaksbr }}</p>
+    {% if c.admin_response %}
+    <div class="alert alert-light border mb-0"><div class="small fw-bold mb-1"><i class="fa-solid fa-reply me-1"></i>Support response · {{ c.updated_at|date:"d M Y" }}</div>{{ c.admin_response|linebreaksbr }}</div>
+    {% endif %}
+  </div>
+  {% empty %}
+  <div class="empty-state panel">
+    <i class="fa-solid fa-headset"></i>
+    <h5>No complaints</h5>
+    <p class="mb-3">Something went wrong with a booking? Tell us and we will help.</p>
+    <a href="{% url 'reviews:complaint_create' %}" class="btn btn-outline-brand">Raise a complaint</a>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

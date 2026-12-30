@@ -1,0 +1,56 @@
+{% extends "dash_base.html" %}
+{% block title %}Customers - Admin panel - TableBook{% endblock %}
+{% block sidebar_title %}Admin panel{% endblock %}
+{% block sidebar %}{% include "adminpanel/_sidebar.html" %}{% endblock %}
+{% block dash_content %}
+<div class="dash-head">
+  <div>
+    <h1 class="dash-title">Customers</h1>
+    <p class="text-muted-2 mb-0">Deactivated customers cannot log in. Their booking history is kept.</p>
+  </div>
+</div>
+
+<form method="get" class="panel mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-5">
+      <label class="form-label" for="f-q">Search</label>
+      <input id="f-q" type="text" name="q" value="{{ q }}" class="form-control" placeholder="Username, name or email">
+    </div>
+    <div class="col-md-2 d-grid"><button class="btn btn-brand"><i class="fa-solid fa-magnifying-glass me-2"></i>Search</button></div>
+  </div>
+</form>
+
+<div class="panel p-0 overflow-hidden">
+  {% if page_obj.object_list %}
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Username</th><th>Name</th><th>Email</th><th>Phone</th><th>Bookings</th><th>Joined</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+      <tbody>
+        {% for c in page_obj %}
+        <tr>
+          <td class="fw-semibold">{{ c.username }}</td>
+          <td>{{ c.get_full_name|default:"-" }}</td>
+          <td>{{ c.email|default:"-" }}</td>
+          <td>{{ c.phone|default:"-" }}</td>
+          <td>{{ c.booking_count }}</td>
+          <td class="small text-muted-2">{{ c.date_joined|date:"d M Y" }}</td>
+          <td>{% if c.is_active %}<span class="badge rounded-pill text-bg-success">Active</span>{% else %}<span class="badge rounded-pill text-bg-secondary">Deactivated</span>{% endif %}</td>
+          <td class="text-end">
+            <form method="post" action="{% url 'adminpanel:customer_toggle' c.pk %}" data-confirm="{% if c.is_active %}Deactivate{% else %}Activate{% endif %} customer {{ c.username }}?">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <button type="submit" class="btn btn-sm {% if c.is_active %}btn-soft text-danger{% else %}btn-brand{% endif %}">{% if c.is_active %}Deactivate{% else %}Activate{% endif %}</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><i class="fa-solid fa-users"></i><h5>No customers found</h5><p class="mb-0">Try a different search.</p></div>
+  {% endif %}
+</div>
+
+{% include "partials/_pagination.html" %}
+{% endblock %}

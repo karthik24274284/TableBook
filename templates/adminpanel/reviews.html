@@ -1,0 +1,67 @@
+{% extends "dash_base.html" %}
+{% block title %}Reviews - Admin panel - TableBook{% endblock %}
+{% block sidebar_title %}Admin panel{% endblock %}
+{% block sidebar %}{% include "adminpanel/_sidebar.html" %}{% endblock %}
+{% block dash_content %}
+<div class="dash-head">
+  <div>
+    <h1 class="dash-title">Manage reviews</h1>
+    <p class="text-muted-2 mb-0">Hide reviews that break the content rules, or restore and delete them.</p>
+  </div>
+</div>
+
+<form method="get" class="panel mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-3">
+      <label class="form-label" for="f-vis">Visibility</label>
+      <select id="f-vis" name="visibility" class="form-select">
+        <option value="">All reviews</option>
+        <option value="visible" {% if visibility == 'visible' %}selected{% endif %}>Visible</option>
+        <option value="hidden" {% if visibility == 'hidden' %}selected{% endif %}>Hidden</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label" for="f-rating">Rating</label>
+      <select id="f-rating" name="rating" class="form-select">
+        <option value="">Any rating</option>
+        {% for r in "12345" %}<option value="{{ r }}" {% if rating == r %}selected{% endif %}>{{ r }} star{{ r|pluralize }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 d-grid"><button class="btn btn-brand"><i class="fa-solid fa-filter me-2"></i>Filter</button></div>
+  </div>
+</form>
+
+{% for rv in page_obj %}
+<div class="panel mb-3 {% if rv.is_hidden %}" style="background:#fafaf9;"{% else %}"{% endif %}>
+  <div class="d-flex flex-wrap justify-content-between gap-2">
+    <div class="flex-grow-1" style="min-width: 240px;">
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+        <a href="{% url 'restaurants:detail' rv.restaurant.slug %}" class="fw-bold text-decoration-none">{{ rv.restaurant.name }}</a>
+        <span class="rating-star">{% for i in "12345" %}{% if forloop.counter <= rv.rating %}<i class="fa-solid fa-star"></i>{% else %}<i class="fa-regular fa-star"></i>{% endif %}{% endfor %}</span>
+        {% if rv.is_hidden %}<span class="badge rounded-pill text-bg-secondary">Hidden</span>{% endif %}
+      </div>
+      <div class="small text-muted-2 mb-2">By {{ rv.customer.display_name }} ({{ rv.customer.email }}) · Booking {{ rv.booking.booking_id }} · {{ rv.created_at|date:"d M Y, g:i A" }}</div>
+      {% if rv.comment %}<p class="mb-0">{{ rv.comment }}</p>{% else %}<p class="mb-0 small text-muted-2">No comment added.</p>{% endif %}
+    </div>
+    <div class="d-flex flex-wrap gap-1 align-items-start">
+      {% if rv.is_hidden %}
+      <form method="post" action="{% url 'adminpanel:review_action' rv.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="action" value="show">
+        <button type="submit" class="btn btn-sm btn-soft"><i class="fa-regular fa-eye me-1"></i>Show</button>
+      </form>
+      {% else %}
+      <form method="post" action="{% url 'adminpanel:review_action' rv.pk %}" data-confirm="Hide this review from public pages?">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="action" value="hide">
+        <button type="submit" class="btn btn-sm btn-soft"><i class="fa-regular fa-eye-slash me-1"></i>Hide</button>
+      </form>
+      {% endif %}
+      <form method="post" action="{% url 'adminpanel:review_action' rv.pk %}" data-confirm="Delete this review permanently?">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="action" value="delete">
+        <button type="submit" class="btn btn-sm btn-soft text-danger"><i class="fa-regular fa-trash-can me-1"></i>Delete</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% empty %}
+<div class="empty-state panel"><i class="fa-regular fa-star"></i><h5>No reviews found</h5><p class="mb-0">Reviews from completed bookings will appear here.</p></div>
+{% endfor %}
+
+{% include "partials/_pagination.html" %}
+{% endblock %}

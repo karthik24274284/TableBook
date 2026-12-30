@@ -1,0 +1,99 @@
+{% extends "dash_base.html" %}
+{% block title %}{{ restaurant.name }} - Owner panel - TableBook{% endblock %}
+{% block sidebar_title %}Owner panel{% endblock %}
+{% block sidebar %}{% include "owner/_sidebar.html" %}{% endblock %}
+{% block dash_content %}
+<div class="dash-head">
+  <div>
+    <a href="{% url 'owner:restaurants' %}" class="small text-decoration-none"><i class="fa-solid fa-arrow-left me-1"></i>All restaurants</a>
+    <h1 class="dash-title mt-1">{{ restaurant.name }}</h1>
+    <p class="text-muted-2 mb-0">{{ restaurant.get_restaurant_type_display }} · {{ restaurant.area }}, {{ restaurant.city }}</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    {% if restaurant.status == 'approved' %}<a href="{% url 'restaurants:detail' restaurant.slug %}" target="_blank" class="btn btn-soft"><i class="fa-solid fa-arrow-up-right-from-square me-2"></i>View public page</a>{% endif %}
+    <a href="{% url 'owner:restaurant_edit' restaurant.slug %}" class="btn btn-brand"><i class="fa-solid fa-pen me-2"></i>Edit info</a>
+  </div>
+</div>
+
+{% if restaurant.status == 'pending' %}
+<div class="alert alert-warning shadow-sm"><i class="fa-solid fa-hourglass-half me-2"></i><strong>Waiting for admin approval.</strong> Customers cannot see this page yet. Use the time to add tables, menu and opening hours.</div>
+{% elif restaurant.status == 'rejected' %}
+<div class="alert alert-danger shadow-sm"><i class="fa-solid fa-circle-xmark me-2"></i><strong>Not approved.</strong>{% if restaurant.admin_note %} Admin note: {{ restaurant.admin_note }}{% endif %} Edit the details and save to send it for review again.</div>
+{% elif restaurant.status == 'suspended' %}
+<div class="alert alert-secondary shadow-sm"><i class="fa-solid fa-ban me-2"></i><strong>Suspended by admin.</strong>{% if restaurant.admin_note %} Note: {{ restaurant.admin_note }}{% endif %} The public page is hidden until an admin reactivates it.</div>
+{% endif %}
+
+{% include "owner/_restaurant_tabs.html" %}
+
+<div class="row g-4">
+  <div class="col-xl-7">
+    <div class="panel mb-4">
+      <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+        <h5 class="mb-0">Setup checklist</h5>
+        <span class="badge rounded-pill {% if restaurant.status == 'approved' %}text-bg-success{% elif restaurant.status == 'pending' %}text-bg-warning{% elif restaurant.status == 'rejected' %}text-bg-danger{% else %}text-bg-secondary{% endif %}">{{ restaurant.get_status_display }}</span>
+      </div>
+      <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+        <span><i class="fa-solid fa-chair me-2 text-muted-2"></i>Tables (active: {{ active_tables }} / {{ table_count }})</span>
+        <a href="{% url 'owner:tables' restaurant.slug %}" class="btn btn-sm btn-soft">{% if table_count %}Manage{% else %}Add tables{% endif %}</a>
+      </div>
+      <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+        <span><i class="fa-regular fa-clock me-2 text-muted-2"></i>Opening hours ({{ hour_rows|length }} / 7 days set)</span>
+        <a href="{% url 'owner:hours' restaurant.slug %}" class="btn btn-sm btn-soft">{% if hour_rows %}Update{% else %}Set hours{% endif %}</a>
+      </div>
+      <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+        <span><i class="fa-solid fa-book-open me-2 text-muted-2"></i>Menu items ({{ menu_count }})</span>
+        <a href="{% url 'owner:menu' restaurant.slug %}" class="btn btn-sm btn-soft">Manage menu</a>
+      </div>
+      <div class="d-flex justify-content-between align-items-center py-2">
+        <span><i class="fa-regular fa-images me-2 text-muted-2"></i>Gallery photos ({{ image_count }})</span>
+        <a href="{% url 'owner:images' restaurant.slug %}" class="btn btn-sm btn-soft">Add photos</a>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h5 class="mb-3">Restaurant details</h5>
+      <div class="row g-3 small">
+        <div class="col-sm-6"><div class="text-muted-2">Phone</div><div class="fw-semibold">{{ restaurant.phone }}</div></div>
+        <div class="col-sm-6"><div class="text-muted-2">Email</div><div class="fw-semibold">{{ restaurant.email|default:"Not set" }}</div></div>
+        <div class="col-12"><div class="text-muted-2">Address</div><div class="fw-semibold">{{ restaurant.address }}, {{ restaurant.area }}, {{ restaurant.city }} {{ restaurant.state }} {{ restaurant.pincode }}</div></div>
+        <div class="col-12"><div class="text-muted-2">Cuisines</div><div class="fw-semibold">{% for c in restaurant.cuisines.all %}{{ c.name }}{% if not forloop.last %}, {% endif %}{% empty %}Not set{% endfor %}</div></div>
+        <div class="col-12"><div class="text-muted-2">Facilities</div><div class="fw-semibold">{{ restaurant.facility_labels|join:", "|default:"Not set" }}</div></div>
+        <div class="col-sm-4"><div class="text-muted-2">Slot interval</div><div class="fw-semibold">{{ restaurant.slot_interval_minutes }} min</div></div>
+        <div class="col-sm-4"><div class="text-muted-2">Booking duration</div><div class="fw-semibold">{{ restaurant.booking_duration_minutes }} min</div></div>
+        <div class="col-sm-4"><div class="text-muted-2">Advance booking</div><div class="fw-semibold">{{ restaurant.advance_booking_days }} days</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-5">
+    <div class="panel mb-4">
+      <h5 class="mb-3">Bookings snapshot</h5>
+      <div class="row g-3">
+        <div class="col-6"><div class="stat-card"><span class="stat-icon icon-amber"><i class="fa-regular fa-bell"></i></span><div><div class="stat-value">{{ pending_count }}</div><div class="stat-label">Pending requests</div></div></div></div>
+        <div class="col-6"><div class="stat-card"><span class="stat-icon icon-orange"><i class="fa-regular fa-calendar-check"></i></span><div><div class="stat-value">{{ upcoming_count }}</div><div class="stat-label">Upcoming</div></div></div></div>
+      </div>
+      <a href="{% url 'owner_bookings:list' %}?restaurant={{ restaurant.slug }}&status=pending" class="btn btn-soft w-100 mt-3">Open booking requests</a>
+    </div>
+
+    <div class="panel mb-4">
+      <h5 class="mb-3">Opening hours</h5>
+      {% for h in hour_rows %}
+      <div class="hours-row"><span>{{ h.day_name }}</span><span>{% if h.is_closed %}<span class="text-muted-2">Closed</span>{% else %}{{ h.open_time|time:"g:i A" }} - {{ h.close_time|time:"g:i A" }}{% endif %}</span></div>
+      {% empty %}
+      <p class="small text-muted-2 mb-0">No opening hours set yet. Customers cannot book until you set them.</p>
+      {% endfor %}
+      <a href="{% url 'owner:hours' restaurant.slug %}" class="btn btn-soft w-100 mt-3"><i class="fa-regular fa-clock me-2"></i>Edit opening hours</a>
+    </div>
+
+    <div class="panel">
+      <h5 class="mb-3">Rating</h5>
+      {% if rating.count %}
+        <div class="d-flex align-items-center gap-2"><span style="font-size:2rem;font-weight:800;">{{ rating.average|floatformat:1 }}</span><span class="rating-star"><i class="fa-solid fa-star"></i></span><span class="text-muted-2 small">{{ rating.count }} review{{ rating.count|pluralize }}</span></div>
+      {% else %}
+        <p class="small text-muted-2 mb-0">No reviews yet.</p>
+      {% endif %}
+      <a href="{% url 'owner:reviews' %}" class="btn btn-soft w-100 mt-3"><i class="fa-regular fa-star me-2"></i>Read reviews</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

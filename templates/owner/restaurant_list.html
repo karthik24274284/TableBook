@@ -1,0 +1,52 @@
+{% extends "dash_base.html" %}
+{% block title %}My restaurants - TableBook{% endblock %}
+{% block sidebar_title %}Owner panel{% endblock %}
+{% block sidebar %}{% include "owner/_sidebar.html" %}{% endblock %}
+{% block dash_content %}
+<div class="dash-head">
+  <div>
+    <h1 class="dash-title">My restaurants</h1>
+    <p class="text-muted-2 mb-0">Restaurants and dhabas that belong to your business.</p>
+  </div>
+  <a href="{% url 'owner:restaurant_create' %}" class="btn btn-brand"><i class="fa-solid fa-plus me-2"></i>Add restaurant</a>
+</div>
+
+{% if restaurants %}
+<div class="row g-4">
+  {% for r in restaurants %}
+  <div class="col-md-6 col-xl-4">
+    <div class="restaurant-card">
+      <div class="card-img-wrap">
+        {% if r.cover_image %}<img src="{{ r.cover_image.url }}" alt="{{ r.name }}">{% else %}<span class="card-placeholder"><i class="fa-solid fa-utensils"></i></span>{% endif %}
+        <span class="badge-float {% if r.restaurant_type == 'dhaba' %}badge-dhaba{% else %}badge-restaurant{% endif %}">{{ r.get_restaurant_type_display }}</span>
+        <span class="badge-rating">{{ r.get_status_display }}</span>
+      </div>
+      <div class="card-body-tb">
+        <div class="card-title-tb">{{ r.name }}</div>
+        <div class="card-meta mb-3"><i class="fa-solid fa-location-dot me-1"></i>{{ r.area }}, {{ r.city }}</div>
+        <div class="d-flex gap-2 flex-wrap mb-3 small">
+          <span class="chip">{{ r.table_count }} table{{ r.table_count|pluralize }}</span>
+          <span class="chip">{{ r.booking_count }} booking{{ r.booking_count|pluralize }}</span>
+        </div>
+        {% if r.status == 'rejected' or r.status == 'suspended' %}
+        <div class="small text-danger mb-2">{% if r.admin_note %}Admin note: {{ r.admin_note }}{% endif %}</div>
+        {% endif %}
+        <div class="mt-auto d-flex flex-wrap gap-2">
+          <a href="{% url 'owner:restaurant_detail' r.slug %}" class="btn btn-brand btn-sm">Manage</a>
+          <a href="{% url 'owner:restaurant_edit' r.slug %}" class="btn btn-soft btn-sm">Edit</a>
+          {% if r.status == 'approved' %}<a href="{% url 'restaurants:detail' r.slug %}" class="btn btn-soft btn-sm" target="_blank">View page</a>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state panel">
+  <i class="fa-solid fa-store"></i>
+  <h5>No restaurants yet</h5>
+  <p>Add your restaurant or dhaba, then set tables, menu and opening hours. An admin approves it before it goes live.</p>
+  <a href="{% url 'owner:restaurant_create' %}" class="btn btn-brand">Add your first restaurant</a>
+</div>
+{% endif %}
+{% endblock %}

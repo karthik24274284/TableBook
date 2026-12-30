@@ -1,0 +1,159 @@
+{% extends "dash_base.html" %}
+{% block title %}Admin dashboard - TableBook{% endblock %}
+{% block sidebar_title %}Admin panel{% endblock %}
+{% block sidebar %}{% include "adminpanel/_sidebar.html" %}{% endblock %}
+{% block dash_content %}
+<div class="dash-head">
+  <div>
+    <div class="eyebrow">Administrator</div>
+    <h1 class="dash-title">Platform overview</h1>
+    <p class="text-muted-2 mb-0">Users, listings, approvals and bookings across TableBook.</p>
+  </div>
+  <a href="{% url 'adminpanel:analytics' %}" class="btn btn-brand"><i class="fa-solid fa-chart-pie me-2"></i>Open analytics</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><a href="{% url 'adminpanel:customers' %}" class="stat-card text-decoration-none" style="color:inherit;"><span class="stat-icon icon-blue"><i class="fa-solid fa-users"></i></span><div><div class="stat-value">{{ stats.customers }}</div><div class="stat-label">Registered customers</div></div></a></div>
+  <div class="col-6 col-lg-3"><a href="{% url 'adminpanel:owners' %}?status=pending" class="stat-card text-decoration-none" style="color:inherit;"><span class="stat-icon icon-amber"><i class="fa-solid fa-user-check"></i></span><div><div class="stat-value">{{ stats.owners_pending }}</div><div class="stat-label">Owners awaiting verification</div></div></a></div>
+  <div class="col-6 col-lg-3"><a href="{% url 'adminpanel:restaurants' %}?status=pending" class="stat-card text-decoration-none" style="color:inherit;"><span class="stat-icon icon-orange"><i class="fa-solid fa-store"></i></span><div><div class="stat-value">{{ stats.restaurants_pending }}</div><div class="stat-label">Restaurants awaiting approval</div></div></a></div>
+  <div class="col-6 col-lg-3"><a href="{% url 'adminpanel:restaurants' %}" class="stat-card text-decoration-none" style="color:inherit;"><span class="stat-icon icon-green"><i class="fa-solid fa-circle-check"></i></span><div><div class="stat-value">{{ stats.restaurants_live }}</div><div class="stat-label">Live restaurants &amp; dhabas</div></div></a></div>
+  <div class="col-6 col-lg-3"><a href="{% url 'adminpanel:bookings' %}" class="stat-card text-decoration-none" style="color:inherit;"><span class="stat-icon icon-purple"><i class="fa-regular fa-calendar-check"></i></span><div><div class="stat-value">{{ stats.bookings_total }}</div><div class="stat-label">Total bookings</div></div></a></div>
+  <div class="col-6 col-lg-3"><a href="{% url 'adminpanel:bookings' %}" class="stat-card text-decoration-none" style="color:inherit;"><span class="stat-icon icon-orange"><i class="fa-solid fa-calendar-day"></i></span><div><div class="stat-value">{{ stats.bookings_today }}</div><div class="stat-label">Bookings today</div></div></a></div>
+  <div class="col-6 col-lg-3"><a href="{% url 'adminpanel:reviews' %}" class="stat-card text-decoration-none" style="color:inherit;"><span class="stat-icon icon-amber"><i class="fa-solid fa-star"></i></span><div><div class="stat-value">{% if stats.avg_rating %}{{ stats.avg_rating|floatformat:1 }}{% else %}-{% endif %}</div><div class="stat-label">Average rating ({{ stats.reviews }} reviews)</div></div></a></div>
+  <div class="col-6 col-lg-3"><a href="{% url 'adminpanel:complaints' %}?status=open" class="stat-card text-decoration-none" style="color:inherit;"><span class="stat-icon icon-red"><i class="fa-solid fa-headset"></i></span><div><div class="stat-value">{{ stats.complaints_open }}</div><div class="stat-label">Open complaints</div></div></a></div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-xl-7">
+    <div class="panel h-100">
+      <h5 class="mb-1">Bookings created - last 14 days</h5>
+      <p class="small text-muted-2 mb-3">Number of booking requests received each day.</p>
+      <canvas id="trendChart" height="130"></canvas>
+    </div>
+  </div>
+  <div class="col-xl-5">
+    <div class="panel h-100">
+      <h5 class="mb-1">Bookings by status</h5>
+      <p class="small text-muted-2 mb-3">All bookings, all time.</p>
+      <canvas id="statusChart" height="180"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="panel h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">Owners awaiting verification</h5>
+        <a href="{% url 'adminpanel:owners' %}?status=pending" class="small fw-semibold text-decoration-none">View all</a>
+      </div>
+      {% for owner in pending_owners %}
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 py-2 {% if not forloop.last %}border-bottom{% endif %}">
+        <div>
+          <div class="fw-semibold">{{ owner.business_name }}</div>
+          <div class="small text-muted-2">{{ owner.contact_person }} · {{ owner.city }} · {{ owner.user.email }}</div>
+        </div>
+        <div class="d-flex gap-1">
+          <form method="post" action="{% url 'adminpanel:owner_action' owner.pk %}">{% csrf_token %}<input type="hidden" name="action" value="approve">
+            <button class="btn btn-sm btn-brand" type="submit">Approve</button>
+          </form>
+          <form method="post" action="{% url 'adminpanel:owner_action' owner.pk %}" data-confirm="Reject {{ owner.business_name }}?">{% csrf_token %}<input type="hidden" name="action" value="reject">
+            <button class="btn btn-sm btn-soft text-danger" type="submit">Reject</button>
+          </form>
+        </div>
+      </div>
+      {% empty %}
+      <p class="small text-muted-2 mb-0">No owner applications are waiting. The verification queue is clear.</p>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="panel h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">Restaurants awaiting approval</h5>
+        <a href="{% url 'adminpanel:restaurants' %}?status=pending" class="small fw-semibold text-decoration-none">View all</a>
+      </div>
+      {% for r in pending_restaurants %}
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 py-2 {% if not forloop.last %}border-bottom{% endif %}">
+        <div>
+          <div class="fw-semibold">{{ r.name }} <span class="chip ms-1">{{ r.get_restaurant_type_display }}</span></div>
+          <div class="small text-muted-2">{{ r.owner.business_name }} · {{ r.area }}, {{ r.city }}</div>
+        </div>
+        <div class="d-flex gap-1">
+          <form method="post" action="{% url 'adminpanel:restaurant_action' r.pk %}">{% csrf_token %}<input type="hidden" name="action" value="approve">
+            <button class="btn btn-sm btn-brand" type="submit">Approve</button>
+          </form>
+          <form method="post" action="{% url 'adminpanel:restaurant_action' r.pk %}" data-confirm="Reject {{ r.name }}?">{% csrf_token %}<input type="hidden" name="action" value="reject">
+            <button class="btn btn-sm btn-soft text-danger" type="submit">Reject</button>
+          </form>
+        </div>
+      </div>
+      {% empty %}
+      <p class="small text-muted-2 mb-0">No restaurants are waiting for approval.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="mb-0">Latest booking requests</h5>
+    <a href="{% url 'adminpanel:bookings' %}" class="small fw-semibold text-decoration-none">Monitor all bookings</a>
+  </div>
+  {% if recent %}
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Booking</th><th>Customer</th><th>Restaurant</th><th>Date &amp; time</th><th>Guests</th><th>Status</th><th>Created</th></tr></thead>
+      <tbody>
+        {% for b in recent %}
+        <tr>
+          <td class="fw-semibold">{{ b.booking_id }}</td>
+          <td>{{ b.customer.username }}</td>
+          <td>{{ b.restaurant.name }}</td>
+          <td>{{ b.date|date:"d M Y" }}<div class="small text-muted-2">{{ b.start_time|time:"g:i A" }}</div></td>
+          <td>{{ b.guests }}</td>
+          <td><span class="badge rounded-pill text-bg-{{ b.status_css }}">{{ b.get_status_display }}</span></td>
+          <td class="small text-muted-2">{{ b.created_at|date:"d M Y, g:i A" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="small text-muted-2 mb-0">No bookings have been created yet.</p>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+{{ trend_labels|json_script:"trend-labels" }}
+{{ trend_counts|json_script:"trend-counts" }}
+{{ status_labels|json_script:"status-labels" }}
+{{ status_counts|json_script:"status-counts" }}
+<script>
+(function () {
+  if (typeof Chart === "undefined") return;
+  function data(id) { return JSON.parse(document.getElementById(id).textContent); }
+  var trend = document.getElementById("trendChart");
+  if (trend) {
+    new Chart(trend, {
+      type: "line",
+      data: {
+        labels: data("trend-labels"),
+        datasets: [{ label: "Bookings created", data: data("trend-counts"), borderColor: "#c2410c", backgroundColor: "rgba(194,65,12,0.12)", fill: true, tension: 0.35, pointRadius: 3, pointBackgroundColor: "#c2410c", borderWidth: 2.5 }]
+      },
+      options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { grid: { display: false } } } }
+    });
+  }
+  var status = document.getElementById("statusChart");
+  if (status) {
+    new Chart(status, {
+      type: "doughnut",
+      data: { labels: data("status-labels"), datasets: [{ data: data("status-counts"), backgroundColor: ["#f59e0b", "#16a34a", "#dc2626", "#78716c", "#2563eb"], borderWidth: 2, borderColor: "#fff" }] },
+      options: { responsive: true, cutout: "62%", plugins: { legend: { position: "bottom", labels: { boxWidth: 12, padding: 14 } } } }
+    });
+  }
+})();
+</script>
+{% endblock %}

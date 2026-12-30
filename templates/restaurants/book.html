@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Choose a table - {{ restaurant.name }} - TableBook{% endblock %}
+{% block content %}
+<div class="container page-content">
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small mb-0">
+      <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Home</a></li>
+      <li class="breadcrumb-item"><a href="{{ restaurant.get_absolute_url }}">{{ restaurant.name }}</a></li>
+      <li class="breadcrumb-item active">Choose a table</li>
+    </ol>
+  </nav>
+
+  <div class="mb-4">
+    <div class="eyebrow">Step 2 of 2</div>
+    <h1 class="section-title">Choose your table at {{ restaurant.name }}</h1>
+    <p class="section-lead mb-0">{{ restaurant.area }}, {{ restaurant.city }}</p>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      {% if error %}
+      <div class="panel text-center">
+        <div class="empty-state">
+          <i class="fa-solid fa-triangle-exclamation" style="color:#f59e0b;"></i>
+          <h5>We could not load tables for this selection</h5>
+          <p>{{ error }}</p>
+          <a class="btn btn-outline-brand" href="{{ restaurant.get_absolute_url }}">Change date, time or guests</a>
+        </div>
+      </div>
+      {% elif tables %}
+      <form method="post" action="{% url 'restaurants:book' restaurant.slug %}" id="reserve-form">
+        {% csrf_token %}
+        <input type="hidden" name="date" value="{{ date|date:'Y-m-d' }}">
+        <input type="hidden" name="start_time" value="{{ start_time|time:'H:i' }}">
+        <input type="hidden" name="guests" value="{{ guests }}">
+
+        <div class="panel mb-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+            <h5 class="mb-0"><i class="fa-solid fa-chair me-2" style="color:var(--brand);"></i>{{ tables|length }} table{{ tables|length|pluralize }} available</h5>
+            <span class="small text-muted-2">Tables are held for {{ duration }} minutes</span>
+          </div>
+          <p class="small text-muted-2 mb-3">Pick one table below. We check availability again on our server when you confirm.</p>
+          <div class="row g-3">
+            {% for t in tables %}
+            <div class="col-sm-6 col-xl-4">
+              <label class="table-option">
+                <input type="radio" name="table_id" value="{{ t.pk }}" required>
+                <i class="fa-solid fa-circle-check table-check"></i>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <span class="table-icon"><i class="fa-solid fa-chair"></i></span>
+                  <div>
+                    <div class="fw-bold">{{ t.name }}</div>
+                    <div class="small text-muted-2">{{ t.get_location_display }}</div>
+                  </div>
+                </div>
+                <div class="small"><i class="fa-solid fa-user-group me-1 text-muted-2"></i>Seats up to <strong>{{ t.capacity }}</strong> guests</div>
+                <div class="small text-muted-2 mt-1">Good for {{ guests }} guest{{ guests|pluralize }} (fits {{ t.capacity }})</div>
+              </label>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="panel mb-4">
+          <label class="form-label" for="special_request">Special request (optional)</label>
+          <textarea id="special_request" name="special_request" class="form-control" rows="3" maxlength="500" placeholder="Birthday cake, high chair for a child, window side if possible..."></textarea>
+          <div class="form-text">The restaurant will try to help, but requests are not guaranteed.</div>
+          <div class="d-flex flex-wrap gap-2 mt-4">
+            <button type="submit" class="btn btn-brand btn-lg"><i class="fa-solid fa-circle-check me-2"></i>Confirm reservation</button>
+            <a href="{{ restaurant.get_absolute_url }}" class="btn btn-soft btn-lg">Back to restaurant</a>
+          </div>
+        </div>
+      </form>
+      {% else %}
+      <div class="panel text-center">
+        <div class="empty-state">
+          <i class="fa-solid fa-chair"></i>
+          <h5>No table is free for this selection</h5>
+          <p>All suitable tables are booked or blocked for this slot. Try another time or fewer guests.</p>
+          <a class="btn btn-outline-brand" href="{{ restaurant.get_absolute_url }}">Change date, time or guests</a>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="col-lg-4">
+      <div class="booking-widget sticky-lg">
+        <h5 class="mb-3">Your selection</h5>
+        <div class="d-flex justify-content-between py-2 border-bottom"><span class="text-muted-2">Date</span><strong>{{ date|date:"D, d M Y" }}</strong></div>
+        <div class="d-flex justify-content-between py-2 border-bottom"><span class="text-muted-2">Time</span><strong>{{ start_time|time:"g:i A" }}</strong></div>
+        <div class="d-flex justify-content-between py-2 border-bottom"><span class="text-muted-2">Guests</span><strong>{{ guests }}</strong></div>
+        <div class="d-flex justify-content-between py-2 border-bottom"><span class="text-muted-2">Table held for</span><strong>{{ duration }} min</strong></div>
+        <div class="d-flex justify-content-between py-2"><span class="text-muted-2">Estimated bill</span><strong>₹{{ estimated_cost }}</strong></div>
+        <p class="small text-muted-2 mb-3">Approximate food bill for {{ guests }} guest{{ guests|pluralize }} (₹{{ restaurant.avg_cost_for_two|floatformat:0 }} for two). Pay at the restaurant.</p>
+
+        <hr>
+        <h6 class="mb-2">Change selection</h6>
+        <form method="get" action="{% url 'restaurants:book' restaurant.slug %}">
+          <label class="form-label small" for="change-date">Date</label>
+          <input type="date" id="change-date" name="date" value="{{ date|date:'Y-m-d' }}" min="{{ today|date:'Y-m-d' }}" max="{{ max_date|date:'Y-m-d' }}" class="form-control mb-2" required>
+          <label class="form-label small" for="change-time">Time slot</label>
+          <select id="change-time" name="time" class="form-select mb-2" required>
+            {% for value, label in slots %}<option value="{{ value|time:'H:i' }}" {% if value == start_time %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+          <label class="form-label small" for="change-guests">Guests</label>
+          <select id="change-guests" name="guests" class="form-select mb-3" required>
+            {% for g in guests_range %}<option value="{{ g }}" {% if g == guests %}selected{% endif %}>{{ g }} guest{{ g|pluralize }}</option>{% endfor %}
+          </select>
+          <button type="submit" class="btn btn-soft w-100"><i class="fa-solid fa-rotate me-2"></i>Update availability</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}About us - TableBook{% endblock %}
+{% block content %}
+<div class="container page-content">
+  <div class="mb-4">
+    <span class="eyebrow">About TableBook</span>
+    <h1 class="section-title">Real tables. Real bookings.</h1>
+    <p class="section-lead mb-0">TableBook helps people reserve an exact table at restaurants and dhabas, and helps owners fill their tables without phone calls.</p>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="panel mb-4">
+        <h4 class="mb-2">What we do</h4>
+        <p class="text-muted-2 mb-0">We show live table availability for every listed restaurant and dhaba. You pick a date, a time slot, the number of guests and the table you want. The restaurant accepts or rejects your request, and you get the answer by notification and email. Every booking gets a unique booking ID and a printable confirmation.</p>
+      </div>
+
+      <div class="panel mb-4">
+        <h4 class="mb-3">How booking works</h4>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <div class="auth-point" style="background:var(--brand-soft); color:var(--brand-dark); margin-bottom:.6rem;">1</div>
+            <strong>Find a place</strong>
+            <p class="small text-muted-2 mb-0">Search by city, area, cuisine, price and live availability.</p>
+          </div>
+          <div class="col-md-4">
+            <div class="auth-point" style="background:var(--brand-soft); color:var(--brand-dark); margin-bottom:.6rem;">2</div>
+            <strong>Pick your table</strong>
+            <p class="small text-muted-2 mb-0">Choose the date, time slot, guests and a free table that fits your group.</p>
+          </div>
+          <div class="col-md-4">
+            <div class="auth-point" style="background:var(--brand-soft); color:var(--brand-dark); margin-bottom:.6rem;">3</div>
+            <strong>Get confirmed</strong>
+            <p class="small text-muted-2 mb-0">The restaurant accepts your request. You pay at the restaurant, never online.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h4 class="mb-2">For restaurant and dhaba owners</h4>
+        <p class="text-muted-2">List your restaurant for free. After admin verification you can add your menu, photos, dining tables, opening hours and blocked dates. Accept or reject booking requests from one dashboard, and see your bookings, reviews and ratings.</p>
+        <a href="{% url 'accounts:register_owner' %}" class="btn btn-brand"><i class="fa-solid fa-store me-2"></i>List your restaurant</a>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="panel mb-4">
+        <h5 class="mb-3">At a glance</h5>
+        <div class="d-flex justify-content-between py-2 border-bottom"><span class="text-muted-2">Online payment</span><strong>Not needed</strong></div>
+        <div class="d-flex justify-content-between py-2 border-bottom"><span class="text-muted-2">Card details stored</span><strong>Never</strong></div>
+        <div class="d-flex justify-content-between py-2 border-bottom"><span class="text-muted-2">Verified listings</span><strong>Admin checked</strong></div>
+        <div class="d-flex justify-content-between py-2"><span class="text-muted-2">Support hours</span><strong>9 AM - 9 PM</strong></div>
+      </div>
+      <div class="panel">
+        <h5 class="mb-3">Quick links</h5>
+        <div class="d-grid gap-2">
+          <a href="{% url 'restaurants:list' %}" class="btn btn-soft"><i class="fa-solid fa-utensils me-2"></i>Explore restaurants</a>
+          <a href="{% url 'core:contact' %}" class="btn btn-soft"><i class="fa-solid fa-headset me-2"></i>Contact support</a>
+          <a href="{% url 'core:terms' %}" class="btn btn-soft"><i class="fa-regular fa-file-lines me-2"></i>Terms of use</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

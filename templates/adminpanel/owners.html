@@ -1,0 +1,73 @@
+{% extends "dash_base.html" %}
+{% block title %}Owner verification - Admin panel - TableBook{% endblock %}
+{% block sidebar_title %}Admin panel{% endblock %}
+{% block sidebar %}{% include "adminpanel/_sidebar.html" %}{% endblock %}
+{% block dash_content %}
+<div class="dash-head">
+  <div>
+    <h1 class="dash-title">Owner verification</h1>
+    <p class="text-muted-2 mb-0">Approve genuine businesses. Rejected owners can correct their details and apply again.</p>
+  </div>
+</div>
+
+<form method="get" class="panel mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-4">
+      <label class="form-label" for="f-q">Search</label>
+      <input id="f-q" type="text" name="q" value="{{ q }}" class="form-control" placeholder="Business name, username, email">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label" for="f-status">Status</label>
+      <select id="f-status" name="status" class="form-select">
+        <option value="">All statuses</option>
+        {% for value, label in status_choices %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 d-grid"><button class="btn btn-brand"><i class="fa-solid fa-filter me-2"></i>Filter</button></div>
+  </div>
+</form>
+
+{% for owner in page_obj %}
+<div class="panel mb-3">
+  <div class="d-flex flex-wrap justify-content-between gap-3">
+    <div class="flex-grow-1" style="min-width: 260px;">
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+        <h5 class="mb-0">{{ owner.business_name }}</h5>
+        <span class="badge rounded-pill {% if owner.status == 'approved' %}text-bg-success{% elif owner.status == 'rejected' %}text-bg-danger{% else %}text-bg-warning{% endif %}">{{ owner.get_status_display }}</span>
+        <span class="chip">{{ owner.restaurant_count }} restaurant{{ owner.restaurant_count|pluralize }}</span>
+      </div>
+      <div class="small text-muted-2 mb-2">Applied {{ owner.created_at|date:"d M Y, g:i A" }}{% if owner.reviewed_at %} · Reviewed {{ owner.reviewed_at|date:"d M Y" }}{% endif %}</div>
+      <div class="row g-2 small">
+        <div class="col-md-6"><span class="text-muted-2">Account:</span> {{ owner.user.username }} ({{ owner.user.email }})</div>
+        <div class="col-md-6"><span class="text-muted-2">Contact person:</span> {{ owner.contact_person }}</div>
+        <div class="col-md-6"><span class="text-muted-2">Phone:</span> {{ owner.phone }}</div>
+        <div class="col-md-6"><span class="text-muted-2">City:</span> {{ owner.city }}, {{ owner.state }} {{ owner.pincode }}</div>
+        <div class="col-12"><span class="text-muted-2">Address:</span> {{ owner.address }}</div>
+        {% if owner.id_document %}<div class="col-12"><span class="text-muted-2">Document:</span> <a href="{{ owner.id_document.url }}" target="_blank" rel="noopener">Open uploaded document</a></div>{% endif %}
+        {% if owner.admin_note %}<div class="col-12"><span class="text-muted-2">Last admin note:</span> {{ owner.admin_note }}</div>{% endif %}
+      </div>
+    </div>
+    <div style="min-width: 260px; max-width: 320px; width: 100%;">
+      <form method="post" action="{% url 'adminpanel:owner_action' owner.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <label class="form-label small" for="note-{{ owner.pk }}">Note to owner (optional)</label>
+        <input id="note-{{ owner.pk }}" type="text" name="note" maxlength="255" class="form-control form-control-sm mb-2" placeholder="Reason or remark">
+        <div class="d-flex gap-2">
+          {% if owner.status != 'approved' %}
+          <button type="submit" name="action" value="approve" class="btn btn-brand btn-sm flex-grow-1"><i class="fa-solid fa-check me-1"></i>Approve</button>
+          {% endif %}
+          {% if owner.status != 'rejected' %}
+          <button type="submit" name="action" value="reject" class="btn btn-soft btn-sm text-danger flex-grow-1" onclick="return confirm('Reject {{ owner.business_name|escapejs }}?');"><i class="fa-solid fa-xmark me-1"></i>Reject</button>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% empty %}
+<div class="empty-state panel"><i class="fa-solid fa-user-check"></i><h5>No owner applications found</h5><p class="mb-0">Try a different filter.</p></div>
+{% endfor %}
+
+{% include "partials/_pagination.html" %}
+{% endblock %}

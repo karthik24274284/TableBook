@@ -1,0 +1,108 @@
+{% extends "dash_base.html" %}
+{% block title %}My profile - TableBook{% endblock %}
+{% block sidebar_title %}My account{% endblock %}
+{% block sidebar %}
+  <a href="{% url 'bookings:customer_dashboard' %}"><i class="fa-solid fa-gauge-high"></i>Overview</a>
+  <a href="{% url 'bookings:list' %}"><i class="fa-regular fa-calendar-check"></i>My bookings</a>
+  <a href="{% url 'accounts:profile' %}" class="active"><i class="fa-regular fa-user"></i>My profile</a>
+  <a href="{% url 'reviews:complaints' %}"><i class="fa-solid fa-headset"></i>Support</a>
+  <a href="{% url 'accounts:password_change' %}"><i class="fa-solid fa-key"></i>Change password</a>
+{% endblock %}
+{% block dash_content %}
+<div class="dash-head">
+  <div>
+    <div class="eyebrow">Account settings</div>
+    <h1 class="dash-title">My profile</h1>
+    <p class="text-muted-2 mb-0">Update your contact details. We use them only for booking updates.</p>
+  </div>
+</div>
+
+<div class="profile-hero panel mb-4">
+  <div class="profile-avatar-wrap">
+    {% if form.instance.avatar %}
+      <img src="{{ form.instance.avatar.url }}" alt="Profile photo" class="profile-avatar">
+    {% else %}
+      <span class="profile-avatar profile-avatar-placeholder">{{ user.first_name|default:user.username|slice:":1"|upper }}</span>
+    {% endif %}
+  </div>
+  <div class="flex-grow-1 min-w-0">
+    <h2 class="profile-name mb-1">{{ user.get_full_name|default:user.username }}</h2>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <span class="chip chip-brand"><i class="fa-regular fa-user me-1"></i>Customer</span>
+      {% if user.email %}<span class="text-muted-2 small"><i class="fa-regular fa-envelope me-1"></i>{{ user.email }}</span>{% endif %}
+      <span class="text-muted-2 small"><i class="fa-regular fa-calendar me-1"></i>Member since {{ user.date_joined|date:"M Y" }}</span>
+    </div>
+  </div>
+  <a href="{% url 'bookings:customer_dashboard' %}" class="btn btn-soft btn-sm d-none d-md-inline-flex">
+    <i class="fa-solid fa-gauge-high me-2"></i>Overview
+  </a>
+</div>
+
+<div class="panel profile-panel">
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger py-2">{{ form.non_field_errors }}</div>{% endif %}
+
+    <h5 class="section-label"><span class="step-dot">1</span>Personal details</h5>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label" for="{{ form.first_name.id_for_label }}">First name</label>
+        {{ form.first_name }}
+        {{ form.first_name.errors }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="{{ form.last_name.id_for_label }}">Last name</label>
+        {{ form.last_name }}
+        {{ form.last_name.errors }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="{{ form.email.id_for_label }}">Email <span class="required-star">*</span></label>
+        {{ form.email }}
+        {{ form.email.errors }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="{{ form.phone.id_for_label }}">Phone</label>
+        {{ form.phone }}
+        {{ form.phone.errors }}
+      </div>
+    </div>
+
+    <h5 class="section-label"><span class="step-dot">2</span>Location</h5>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label" for="{{ form.city.id_for_label }}">City</label>
+        {{ form.city }}
+        {{ form.city.errors }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="{{ form.area.id_for_label }}">Area / locality</label>
+        {{ form.area }}
+        {{ form.area.errors }}
+      </div>
+    </div>
+
+    <h5 class="section-label"><span class="step-dot">3</span>Profile photo</h5>
+    <div class="row g-3 align-items-center">
+      <div class="col-auto">
+        {% if form.instance.avatar %}
+          <img src="{{ form.instance.avatar.url }}" alt="Profile photo" class="avatar" style="width:64px;height:64px;">
+        {% else %}
+          <span class="avatar d-inline-grid place-items-center" style="width:64px;height:64px;background:var(--brand-soft);color:var(--brand-dark);font-weight:700;">
+            {{ user.first_name|default:user.username|slice:":1"|upper }}
+          </span>
+        {% endif %}
+      </div>
+      <div class="col">
+        {{ form.avatar }}
+        <div class="form-text">JPG, PNG, WEBP or GIF. Maximum 3 MB.</div>
+        {{ form.avatar.errors }}
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mt-4 pt-3 border-top">
+      <button type="submit" class="btn btn-brand"><i class="fa-solid fa-floppy-disk me-2"></i>Save changes</button>
+      <a href="{% url 'bookings:customer_dashboard' %}" class="btn btn-soft">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Customer login - TableBook{% endblock %}
+{% block content %}
+<div class="container auth-wrap">
+  <div class="auth-shell">
+    <aside class="auth-brand">
+      <div class="auth-brand-body">
+        <span class="auth-badge"><i class="fa-regular fa-user"></i> Customer login</span>
+        <h2>Welcome back.</h2>
+        <p class="auth-lead">Log in to book tables, track your reservations and write reviews.</p>
+        <ul class="auth-points">
+          <li>
+            <span class="auth-point"><i class="fa-solid fa-chair"></i></span>
+            <div><strong>Real-time table availability</strong><span class="auth-point-text">Pick a free table that fits your group.</span></div>
+          </li>
+          <li>
+            <span class="auth-point"><i class="fa-regular fa-calendar-check"></i></span>
+            <div><strong>Booking IDs you can trust</strong><span class="auth-point-text">Printable confirmations for every visit.</span></div>
+          </li>
+          <li>
+            <span class="auth-point"><i class="fa-regular fa-heart"></i></span>
+            <div><strong>Favourites and reviews</strong><span class="auth-point-text">Save places you love and rate your visits.</span></div>
+          </li>
+        </ul>
+        <div class="auth-brand-foot">
+          <span><i class="fa-solid fa-hotel"></i>Restaurant owner? <a href="{% url 'owner:login' %}">Hotel Management login</a></span>
+        </div>
+      </div>
+    </aside>
+
+    <section class="auth-form">
+      <div class="auth-form-head">
+        <span class="eyebrow">For customers</span>
+        <h1>Customer login</h1>
+        <p>Log in with your username or email address to book a table.</p>
+      </div>
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger py-2">{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div>
+      {% endif %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="field">
+          <label class="form-label" for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+          <div class="input-icon"><i class="fa-regular fa-user"></i>
+            <input type="text" name="{{ form.username.html_name }}" id="{{ form.username.id_for_label }}" class="form-control" value="{{ form.username.value|default:'' }}" placeholder="Username or you@example.com" autocomplete="username" autofocus required>
+          </div>
+          {{ form.username.errors }}
+        </div>
+        <div class="field">
+          <label class="form-label d-flex justify-content-between align-items-center" for="{{ form.password.id_for_label }}">Password <a href="{% url 'accounts:password_reset' %}" class="small fw-semibold text-decoration-none">Forgot password?</a></label>
+          <div class="input-icon password-field"><i class="fa-solid fa-lock"></i>
+            <input type="password" name="{{ form.password.html_name }}" id="{{ form.password.id_for_label }}" class="form-control" placeholder="Enter your password" autocomplete="current-password" required>
+            <button type="button" class="password-toggle" data-password-toggle="{{ form.password.id_for_label }}" aria-label="Show password"><i class="fa-regular fa-eye"></i></button>
+          </div>
+          {{ form.password.errors }}
+        </div>
+        <button type="submit" class="btn btn-brand btn-lg auth-submit"><i class="fa-solid fa-arrow-right-to-bracket me-2"></i>Log in as customer</button>
+      </form>
+      <div class="text-center my-3"><span class="text-muted small">or</span></div>
+      <a href="{% url 'accounts:google_login' %}" class="btn btn-outline-secondary btn-lg w-100"><i class="fa-brands fa-google me-2"></i>Continue with Google</a>
+      <div class="auth-alt">
+        <div>New to TableBook? <a href="{% url 'accounts:register' %}" class="fw-semibold">Create a free account</a></div>
+        <div class="auth-switch">
+          <a href="{% url 'accounts:register' %}" class="auth-pill"><i class="fa-solid fa-user-plus"></i>Customer sign up</a>
+          <a href="{% url 'owner:login' %}" class="auth-pill"><i class="fa-solid fa-hotel"></i>Hotel management login</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

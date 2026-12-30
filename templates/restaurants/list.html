@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Find restaurants &amp; dhabas - TableBook{% endblock %}
+{% block content %}
+<div class="container page-content">
+  <div class="mb-4">
+    <div class="eyebrow">Discover</div>
+    <h1 class="section-title">Restaurants &amp; dhabas</h1>
+    <p class="section-lead mb-0">{{ total_count }} place{{ total_count|pluralize }} found{% if availability_applied %} with a free table for your selection{% endif %}.</p>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-3">
+      <form method="get" action="{% url 'restaurants:list' %}" class="panel">
+        <h5 class="mb-3"><i class="fa-solid fa-sliders me-2" style="color:var(--brand);"></i>Filters</h5>
+
+        <div class="mb-3">
+          <label class="form-label" for="f-q">Search</label>
+          <input id="f-q" type="text" name="q" value="{{ filters.q }}" class="form-control" placeholder="Name, area, cuisine">
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="f-city">City</label>
+          <select id="f-city" name="city" class="form-select">
+            <option value="">Any city</option>
+            {% for c in cities %}<option value="{{ c }}" {% if filters.city == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="f-area">Area / locality</label>
+          <input id="f-area" type="text" name="area" value="{{ filters.area }}" class="form-control" placeholder="e.g. Indiranagar">
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="f-type">Place type</label>
+          <select id="f-type" name="type" class="form-select">
+            <option value="">All places</option>
+            {% for value, label in type_choices %}<option value="{{ value }}" {% if filters.type == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="f-cuisine">Cuisine</label>
+          <select id="f-cuisine" name="cuisine" class="form-select">
+            <option value="">Any cuisine</option>
+            {% for c in cuisines %}<option value="{{ c.slug }}" {% if filters.cuisine == c.slug %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="f-rating">Minimum rating</label>
+          <select id="f-rating" name="min_rating" class="form-select">
+            <option value="">Any rating</option>
+            {% for value, label in rating_choices %}<option value="{{ value }}" {% if filters.min_rating == value|stringformat:"s" %}selected{% endif %}>{{ label }} stars</option>{% endfor %}
+          </select>
+        </div>
+
+        <div class="border-top pt-3 mb-3">
+          <label class="form-label d-block">Availability</label>
+          <input type="date" name="date" value="{{ filters.date }}" class="form-control mb-2" aria-label="Date">
+          <div class="row g-2">
+            <div class="col-6"><input type="time" name="time" value="{{ filters.time }}" class="form-control" aria-label="Time"></div>
+            <div class="col-6"><input type="number" name="guests" value="{{ filters.guests }}" min="1" max="50" class="form-control" placeholder="Guests" aria-label="Guests"></div>
+          </div>
+          <div class="form-text">Fill date, time and guests to show only places with a free table.</div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="f-sort">Sort by</label>
+          <select id="f-sort" name="sort" class="form-select">
+            {% for value, label in sort_options %}<option value="{{ value }}" {% if filters.sort == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-brand w-100"><i class="fa-solid fa-magnifying-glass me-2"></i>Apply filters</button>
+        {% if has_filters %}<a href="{% url 'restaurants:list' %}" class="btn btn-link w-100 mt-1 text-decoration-none">Clear all filters</a>{% endif %}
+      </form>
+    </div>
+
+    <div class="col-lg-9">
+      {% if restaurants %}
+        <div class="row g-4">
+          {% for r in restaurants %}
+          <div class="col-sm-6 col-xl-4">{% include "partials/_restaurant_card.html" %}</div>
+          {% endfor %}
+        </div>
+        {% include "partials/_pagination.html" %}
+      {% else %}
+        <div class="empty-state panel">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <h5>No places match your filters</h5>
+          <p>Try another city or area, remove a filter{% if availability_applied %}, or change the date, time and guests{% endif %}.</p>
+          <a class="btn btn-outline-brand" href="{% url 'restaurants:list' %}">Clear filters</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

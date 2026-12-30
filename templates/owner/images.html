@@ -1,0 +1,68 @@
+{% extends "dash_base.html" %}
+{% block title %}Photos - {{ restaurant.name }} - TableBook{% endblock %}
+{% block sidebar_title %}Owner panel{% endblock %}
+{% block sidebar %}{% include "owner/_sidebar.html" %}{% endblock %}
+{% block dash_content %}
+<div class="dash-head">
+  <div>
+    <a href="{% url 'owner:restaurant_detail' restaurant.slug %}" class="small text-decoration-none"><i class="fa-solid fa-arrow-left me-1"></i>{{ restaurant.name }}</a>
+    <h1 class="dash-title mt-1">Photos</h1>
+    <p class="text-muted-2 mb-0">Show customers your food, interiors and seating.</p>
+  </div>
+</div>
+
+{% include "owner/_restaurant_tabs.html" %}
+
+<div class="panel mb-4">
+  <h5 class="mb-3">Upload photos</h5>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="upload">
+    <div class="row g-3 align-items-end">
+      <div class="col-md-6">
+        <label class="form-label" for="images-input">Choose images (up to {{ max_upload }} at a time)</label>
+        <input id="images-input" type="file" name="images" class="form-control" accept="image/*" multiple required>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="caption-input">Caption (optional)</label>
+        <input id="caption-input" type="text" name="caption" class="form-control" maxlength="150" placeholder="e.g. Outdoor seating">
+      </div>
+      <div class="col-md-2 d-grid">
+        <button type="submit" class="btn btn-brand"><i class="fa-solid fa-upload me-2"></i>Upload</button>
+      </div>
+    </div>
+    <div class="form-text mt-2">JPG, PNG, WEBP or GIF. Each image must be 3 MB or smaller. All images are checked on the server.</div>
+  </form>
+</div>
+
+<div class="panel">
+  <h5 class="mb-3">Gallery ({{ images|length }})</h5>
+  {% if images %}
+  <div class="row g-3">
+    {% for img in images %}
+    <div class="col-sm-6 col-lg-4 col-xl-3">
+      <div class="panel p-2 h-100" style="box-shadow:none;">
+        <div class="card-img-wrap mb-2" style="border-radius:12px;">
+          <img src="{{ img.image.url }}" alt="{{ img.caption|default:restaurant.name }}">
+          {% if restaurant.cover_image and img.image.name == restaurant.cover_image.name %}<span class="badge-float badge-restaurant"><i class="fa-solid fa-star me-1"></i>Cover</span>{% endif %}
+        </div>
+        {% if img.caption %}<div class="small mb-2">{{ img.caption }}</div>{% endif %}
+        <div class="d-flex flex-wrap gap-1 mt-auto">
+          {% if not restaurant.cover_image or img.image.name != restaurant.cover_image.name %}
+          <form method="post">{% csrf_token %}<input type="hidden" name="action" value="set_cover"><input type="hidden" name="image_id" value="{{ img.pk }}">
+            <button class="btn btn-sm btn-soft" type="submit"><i class="fa-regular fa-star me-1"></i>Set cover</button>
+          </form>
+          {% endif %}
+          <form method="post" data-confirm="Delete this photo?">{% csrf_token %}<input type="hidden" name="action" value="delete"><input type="hidden" name="image_id" value="{{ img.pk }}">
+            <button class="btn btn-sm btn-soft text-danger" type="submit"><i class="fa-regular fa-trash-can me-1"></i>Delete</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state"><i class="fa-regular fa-images"></i><h5>No gallery photos yet</h5><p class="mb-0">Upload photos to fill your gallery.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

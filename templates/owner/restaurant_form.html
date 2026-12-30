@@ -1,0 +1,139 @@
+{% extends "dash_base.html" %}
+{% load core_tags %}
+{% block title %}{% if mode == 'create' %}Add restaurant{% else %}Edit {{ restaurant.name }}{% endif %} - TableBook{% endblock %}
+{% block sidebar_title %}Owner panel{% endblock %}
+{% block sidebar %}{% include "owner/_sidebar.html" %}{% endblock %}
+{% block dash_content %}
+<div class="dash-head">
+  <div>
+    <a href="{% if restaurant %}{% url 'owner:restaurant_detail' restaurant.slug %}{% else %}{% url 'owner:restaurants' %}{% endif %}" class="small text-decoration-none"><i class="fa-solid fa-arrow-left me-1"></i>Back</a>
+    <h1 class="dash-title mt-1">{% if mode == 'create' %}Add a restaurant or dhaba{% else %}Edit {{ restaurant.name }}{% endif %}</h1>
+    <p class="text-muted-2 mb-0">{% if mode == 'create' %}New listings go live after an admin approves them.{% else %}Changes are saved immediately. Rejected listings return to review.{% endif %}</p>
+  </div>
+</div>
+
+<form method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger py-2">{{ form.non_field_errors }}</div>{% endif %}
+
+  <div class="panel mb-4">
+    <h5 class="mb-3">Basic information</h5>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label" for="{{ form.name.id_for_label }}">Name <span class="required-star">*</span></label>{{ form.name }}{{ form.name.errors }}
+      </div>
+      <div class="col-md-3">
+        <label class="form-label" for="{{ form.restaurant_type.id_for_label }}">Type <span class="required-star">*</span></label>{{ form.restaurant_type }}{{ form.restaurant_type.errors }}
+      </div>
+      <div class="col-md-3">
+        <label class="form-label" for="{{ form.avg_cost_for_two.id_for_label }}">{{ form.avg_cost_for_two.label }}</label>{{ form.avg_cost_for_two }}{{ form.avg_cost_for_two.errors }}
+      </div>
+      <div class="col-12">
+        <label class="form-label" for="{{ form.description.id_for_label }}">Description</label>{{ form.description }}{{ form.description.errors }}
+      </div>
+    </div>
+  </div>
+
+  <div class="panel mb-4">
+    <h5 class="mb-3">Location &amp; contact</h5>
+    <div class="row g-3">
+      <div class="col-12">
+        <label class="form-label" for="{{ form.address.id_for_label }}">Street address <span class="required-star">*</span></label>{{ form.address }}{{ form.address.errors }}
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="{{ form.area.id_for_label }}">Area / locality <span class="required-star">*</span></label>{{ form.area }}{{ form.area.errors }}
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="{{ form.city.id_for_label }}">City <span class="required-star">*</span></label>{{ form.city }}
+        <datalist id="city-suggestions">{% city_suggestions as suggestions %}{% for c in suggestions %}<option value="{{ c }}"></option>{% endfor %}</datalist>
+        {{ form.city.errors }}
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="{{ form.state.id_for_label }}">State</label>{{ form.state }}{{ form.state.errors }}
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="{{ form.pincode.id_for_label }}">PIN code</label>{{ form.pincode }}{{ form.pincode.errors }}
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="{{ form.phone.id_for_label }}">Phone <span class="required-star">*</span></label>{{ form.phone }}{{ form.phone.errors }}
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="{{ form.email.id_for_label }}">Email</label>{{ form.email }}{{ form.email.errors }}
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="{{ form.latitude.id_for_label }}">Latitude (optional)</label>{{ form.latitude }}{{ form.latitude.errors }}
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="{{ form.longitude.id_for_label }}">Longitude (optional)</label>{{ form.longitude }}{{ form.longitude.errors }}
+      </div>
+    </div>
+  </div>
+
+  <div class="panel mb-4">
+    <h5 class="mb-3">Food &amp; facilities</h5>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label d-block">{{ form.cuisines.label }}</label>
+        <div class="check-grid panel p-3" style="box-shadow:none;">{{ form.cuisines }}</div>
+        {{ form.cuisines.errors }}
+        <div class="form-text mt-2">Cuisines are created by the admin. Pick the ones that fit your menu.</div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label d-block">{{ form.facilities.label }}</label>
+        <div class="check-grid panel p-3" style="box-shadow:none;">{{ form.facilities }}</div>
+        {{ form.facilities.errors }}
+      </div>
+    </div>
+  </div>
+
+  <div class="panel mb-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+      <h5 class="mb-0">Cover photo</h5>
+      {% if restaurant.cover_image %}
+      <div class="form-check mb-0">
+        <input class="form-check-input" type="checkbox" name="cover_image-clear" id="cover_image-clear_id">
+        <label class="form-check-label small text-muted-2" for="cover_image-clear_id">Remove current cover photo</label>
+      </div>
+      {% endif %}
+    </div>
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      {% if restaurant.cover_image %}
+        <img src="{{ restaurant.cover_image.url }}" alt="Current cover photo" style="width:160px; aspect-ratio:4/3; object-fit:cover; border-radius:14px; border:1px solid var(--line);">
+      {% else %}
+        <div class="d-flex flex-column align-items-center justify-content-center text-muted-2" style="width:160px; aspect-ratio:4/3; border-radius:14px; border:1.5px dashed #d6cec2; background:var(--cream); font-size:.8rem;">
+          <i class="fa-regular fa-image mb-1" style="font-size:1.4rem;"></i>No cover photo
+        </div>
+      {% endif %}
+      <div class="flex-grow-1" style="min-width: 240px;">
+        <label class="form-label" for="id_cover_image">{% if restaurant.cover_image %}Upload a new cover photo{% else %}Choose a cover photo{% endif %}</label>
+        <input type="file" name="cover_image" accept="image/*" class="form-control" id="id_cover_image">
+        <div class="form-text mt-2">JPG, PNG, WEBP or GIF, up to 3 MB. You can add more photos in the Photos tab after saving.</div>
+        {{ form.cover_image.errors }}
+      </div>
+    </div>
+  </div>
+
+  <div class="panel mb-4">
+    <h5 class="mb-3">Reservation settings</h5>
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label" for="{{ form.slot_interval_minutes.id_for_label }}">Slot interval (minutes)</label>{{ form.slot_interval_minutes }}
+        <div class="form-text">{{ form.slot_interval_minutes.help_text }}</div>{{ form.slot_interval_minutes.errors }}
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="{{ form.booking_duration_minutes.id_for_label }}">Booking duration (minutes)</label>{{ form.booking_duration_minutes }}
+        <div class="form-text">{{ form.booking_duration_minutes.help_text }}</div>{{ form.booking_duration_minutes.errors }}
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="{{ form.advance_booking_days.id_for_label }}">Advance booking (days)</label>{{ form.advance_booking_days }}
+        <div class="form-text">{{ form.advance_booking_days.help_text }}</div>{{ form.advance_booking_days.errors }}
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2">
+    <button type="submit" class="btn btn-brand btn-lg"><i class="fa-solid fa-floppy-disk me-2"></i>{% if mode == 'create' %}Submit for approval{% else %}Save changes{% endif %}</button>
+    <a href="{% if restaurant %}{% url 'owner:restaurant_detail' restaurant.slug %}{% else %}{% url 'owner:restaurants' %}{% endif %}" class="btn btn-soft btn-lg">Cancel</a>
+  </div>
+</form>
+{% endblock %}

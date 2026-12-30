@@ -1,0 +1,69 @@
+{% extends "dash_base.html" %}
+{% block title %}All bookings - Admin panel - TableBook{% endblock %}
+{% block sidebar_title %}Admin panel{% endblock %}
+{% block sidebar %}{% include "adminpanel/_sidebar.html" %}{% endblock %}
+{% block dash_content %}
+<div class="dash-head">
+  <div>
+    <h1 class="dash-title">All bookings</h1>
+    <p class="text-muted-2 mb-0">Monitor every reservation on the platform. Admins can cancel pending or confirmed bookings.</p>
+  </div>
+</div>
+
+<form method="get" class="panel mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-5">
+      <label class="form-label" for="f-q">Search</label>
+      <input id="f-q" type="text" name="q" value="{{ q }}" class="form-control" placeholder="Booking ID, customer, email, restaurant">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label" for="f-status">Status</label>
+      <select id="f-status" name="status" class="form-select">
+        <option value="">All statuses</option>
+        {% for value, label in status_choices %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 d-grid"><button class="btn btn-brand"><i class="fa-solid fa-filter me-2"></i>Filter</button></div>
+  </div>
+</form>
+
+<div class="panel p-0 overflow-hidden">
+  {% if page_obj.object_list %}
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Booking ID</th><th>Customer</th><th>Restaurant</th><th>Date &amp; time</th><th>Table</th><th>Guests</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+      <tbody>
+        {% for b in page_obj %}
+        <tr>
+          <td class="fw-semibold">{{ b.booking_id }}<div class="small text-muted-2 fw-normal">{{ b.created_at|date:"d M Y" }}</div></td>
+          <td>{{ b.customer.username }}<div class="small text-muted-2">{{ b.customer.email }}</div></td>
+          <td>{{ b.restaurant.name }}<div class="small text-muted-2">{{ b.restaurant.city }}</div></td>
+          <td>{{ b.date|date:"d M Y" }}<div class="small text-muted-2">{{ b.start_time|time:"g:i A" }} - {{ b.end_time|time:"g:i A" }}</div></td>
+          <td>{{ b.table.name }}</td>
+          <td>{{ b.guests }}</td>
+          <td><span class="badge rounded-pill text-bg-{{ b.status_css }}">{{ b.get_status_display }}</span>
+            {% if b.cancellation_reason %}<div class="small text-muted-2 mt-1">{{ b.cancellation_reason|truncatechars:40 }}</div>{% endif %}
+          </td>
+          <td class="text-end">
+            {% if b.status == 'pending' or b.status == 'confirmed' %}
+            <form method="post" action="{% url 'adminpanel:booking_cancel' b.booking_id %}" data-confirm="Cancel booking {{ b.booking_id }} as administrator?">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <button type="submit" class="btn btn-sm btn-soft text-danger">Cancel</button>
+            </form>
+            {% else %}
+            <span class="small text-muted-2">-</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><i class="fa-regular fa-calendar"></i><h5>No bookings found</h5><p class="mb-0">Try a different filter.</p></div>
+  {% endif %}
+</div>
+
+{% include "partials/_pagination.html" %}
+{% endblock %}

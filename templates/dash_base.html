@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="dash">
+  <aside class="dash-sidebar">
+    <div class="sidebar-title">{% block sidebar_title %}Dashboard{% endblock %}</div>
+    {% block sidebar %}{% endblock %}
+  </aside>
+  <section class="dash-main">
+    {% block dash_content %}{% endblock %}
+  </section>
+</div>
+{% endblock %}

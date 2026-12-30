@@ -1,0 +1,68 @@
+{% extends "dash_base.html" %}
+{% block title %}My bookings - TableBook{% endblock %}
+{% block sidebar_title %}My account{% endblock %}
+{% block sidebar %}
+  <a href="{% url 'bookings:customer_dashboard' %}"><i class="fa-solid fa-gauge-high"></i>Overview</a>
+  <a href="{% url 'bookings:list' %}" class="active"><i class="fa-regular fa-calendar-check"></i>My bookings</a>
+  <a href="{% url 'accounts:profile' %}"><i class="fa-regular fa-user"></i>My profile</a>
+  <a href="{% url 'reviews:complaints' %}"><i class="fa-solid fa-headset"></i>Support</a>
+  <a href="{% url 'accounts:password_change' %}"><i class="fa-solid fa-key"></i>Change password</a>
+{% endblock %}
+{% block dash_content %}
+<div class="dash-head">
+  <div>
+    <h1 class="dash-title">My bookings</h1>
+    <p class="text-muted-2 mb-0">Track upcoming reservations and see your past visits.</p>
+  </div>
+  <a href="{% url 'restaurants:list' %}" class="btn btn-brand"><i class="fa-solid fa-plus me-2"></i>Book a table</a>
+</div>
+
+<ul class="nav nav-pills mb-3 gap-2">
+  <li class="nav-item"><a class="nav-link {% if tab == 'upcoming' %}active btn-brand text-white{% else %}btn-soft{% endif %}" href="?tab=upcoming">Upcoming</a></li>
+  <li class="nav-item"><a class="nav-link {% if tab == 'past' %}active btn-brand text-white{% else %}btn-soft{% endif %}" href="?tab=past">Previous</a></li>
+</ul>
+
+{% if page_obj.object_list %}
+<div class="panel p-0 overflow-hidden">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Booking ID</th>
+          <th>Restaurant</th>
+          <th>Date &amp; time</th>
+          <th>Table</th>
+          <th>Guests</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in page_obj %}
+        <tr>
+          <td><span class="fw-semibold">{{ b.booking_id }}</span></td>
+          <td>
+            <a href="{% url 'restaurants:detail' b.restaurant.slug %}" class="fw-semibold text-decoration-none">{{ b.restaurant.name }}</a>
+            <div class="small text-muted-2">{{ b.restaurant.area }}, {{ b.restaurant.city }}</div>
+          </td>
+          <td>{{ b.date|date:"d M Y" }}<div class="small text-muted-2">{{ b.start_time|time:"g:i A" }} - {{ b.end_time|time:"g:i A" }}</div></td>
+          <td>{{ b.table.name }}</td>
+          <td>{{ b.guests }}</td>
+          <td><span class="badge rounded-pill text-bg-{{ b.status_css }}">{{ b.get_status_display }}</span></td>
+          <td class="text-end"><a href="{% url 'bookings:detail' b.booking_id %}" class="btn btn-sm btn-soft">Details</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include "partials/_pagination.html" %}
+{% else %}
+<div class="empty-state panel">
+  <i class="fa-regular fa-calendar"></i>
+  <h5>{% if tab == 'upcoming' %}No upcoming bookings{% else %}No previous bookings{% endif %}</h5>
+  <p>{% if tab == 'upcoming' %}Find a restaurant or dhaba and reserve your table.{% else %}Completed and cancelled bookings will appear here.{% endif %}</p>
+  {% if tab == 'upcoming' %}<a class="btn btn-brand" href="{% url 'restaurants:list' %}">Find a restaurant</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

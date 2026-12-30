@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Create your customer account - TableBook{% endblock %}
+{% block content %}
+<div class="container auth-wrap">
+  <div class="auth-shell">
+    <aside class="auth-brand">
+      <div class="auth-brand-body">
+        <span class="auth-badge"><i class="fa-solid fa-utensils"></i> TableBook for customers</span>
+        <h2>Your table is waiting.</h2>
+        <p class="auth-lead">Create a free account and reserve tables at the best restaurants and dhabas near you.</p>
+        <ul class="auth-points">
+          <li>
+            <span class="auth-point"><i class="fa-solid fa-chair"></i></span>
+            <div><strong>Pick your exact table</strong><span class="auth-point-text">Live availability checked when you book.</span></div>
+          </li>
+          <li>
+            <span class="auth-point"><i class="fa-regular fa-calendar-check"></i></span>
+            <div><strong>Instant booking ID</strong><span class="auth-point-text">Confirmation on screen and in your email.</span></div>
+          </li>
+          <li>
+            <span class="auth-point"><i class="fa-solid fa-sliders"></i></span>
+            <div><strong>Full control</strong><span class="auth-point-text">Track, print or cancel bookings from your dashboard.</span></div>
+          </li>
+          <li>
+            <span class="auth-point"><i class="fa-regular fa-star"></i></span>
+            <div><strong>Favourites and reviews</strong><span class="auth-point-text">Save places you love and rate your visits.</span></div>
+          </li>
+        </ul>
+        <div class="auth-brand-foot">
+          <span><i class="fa-solid fa-lock"></i>No card details needed</span>
+          <span><i class="fa-solid fa-bolt"></i>Free to join</span>
+        </div>
+      </div>
+    </aside>
+
+    <section class="auth-form">
+      <div class="auth-form-head">
+        <span class="eyebrow">Customer sign up</span>
+        <h1>Create your account</h1>
+        <p>It takes less than a minute. Fields marked <span class="required-star">*</span> are required.</p>
+      </div>
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger py-2">{% for error in form.non_field_errors %}{{ error }}<br>{% endfor %}</div>
+        {% endif %}
+
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <div class="field">
+              <label class="form-label" for="{{ form.first_name.id_for_label }}">First name</label>
+              <div class="input-icon"><i class="fa-regular fa-user"></i>{{ form.first_name }}</div>
+              {{ form.first_name.errors }}
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="field">
+              <label class="form-label" for="{{ form.last_name.id_for_label }}">Last name</label>
+              <div class="input-icon"><i class="fa-regular fa-user"></i>{{ form.last_name }}</div>
+              {{ form.last_name.errors }}
+            </div>
+          </div>
+
+          <div class="col-sm-6">
+            <div class="field">
+              <label class="form-label" for="{{ form.username.id_for_label }}">Username <span class="required-star">*</span></label>
+              <div class="input-icon"><i class="fa-solid fa-at"></i>{{ form.username }}</div>
+              {{ form.username.errors }}
+              <div class="form-text">{{ form.username.help_text }}</div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="field">
+              <label class="form-label" for="{{ form.email.id_for_label }}">Email <span class="required-star">*</span></label>
+              <div class="input-icon"><i class="fa-regular fa-envelope"></i>{{ form.email }}</div>
+              {{ form.email.errors }}
+            </div>
+          </div>
+
+          <div class="col-sm-6">
+            <div class="field">
+              <label class="form-label" for="{{ form.password1.id_for_label }}">Password <span class="required-star">*</span></label>
+              <div class="input-icon password-field">
+                <i class="fa-solid fa-lock"></i>{{ form.password1 }}
+                <button type="button" class="password-toggle" data-password-toggle="{{ form.password1.id_for_label }}" aria-label="Show password"><i class="fa-regular fa-eye"></i></button>
+              </div>
+              {{ form.password1.errors }}
+              <div class="form-text">{{ form.password1.help_text }}</div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="field">
+              <label class="form-label" for="{{ form.password2.id_for_label }}">Confirm password <span class="required-star">*</span></label>
+              <div class="input-icon password-field">
+                <i class="fa-solid fa-lock"></i>{{ form.password2 }}
+                <button type="button" class="password-toggle" data-password-toggle="{{ form.password2.id_for_label }}" aria-label="Show password"><i class="fa-regular fa-eye"></i></button>
+              </div>
+              {{ form.password2.errors }}
+            </div>
+          </div>
+
+          <div class="col-12">
+            <div class="field">
+              <label class="form-label" for="{{ form.phone.id_for_label }}">Phone <span class="text-muted-2 fw-normal">(optional, for booking updates)</span></label>
+              <div class="input-icon"><i class="fa-solid fa-phone"></i>{{ form.phone }}</div>
+              {{ form.phone.errors }}
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-brand btn-lg auth-submit"><i class="fa-solid fa-arrow-right-to-bracket me-2"></i>Create my account</button>
+        <p class="auth-note">We email your booking updates only. No spam, ever.</p>
+      </form>
+      <div class="text-center my-3"><span class="text-muted small">or</span></div>
+      <a href="{% url 'accounts:google_login' %}" class="btn btn-outline-secondary btn-lg w-100"><i class="fa-brands fa-google me-2"></i>Sign up with Google</a>
+
+      <div class="auth-alt">
+        <div>Already have an account? <a href="{% url 'accounts:login' %}" class="fw-semibold">Log in</a></div>
+        <div class="auth-switch">
+          <a href="{% url 'accounts:register_owner' %}" class="auth-pill"><i class="fa-solid fa-store"></i>Own a restaurant or dhaba?</a>
+          <a href="{% url 'owner:login' %}" class="auth-pill"><i class="fa-solid fa-hotel"></i>Hotel management login</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

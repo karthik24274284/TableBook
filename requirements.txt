@@ -2,6 +2,8 @@
 Django>=5.2,<7.0
 Pillow>=10.0
 python-dotenv>=1.0
+gunicorn>=23.0
+whitenoise>=6.7
 
 # PostgreSQL driver (also used for Supabase).
 psycopg[binary]>=3.2

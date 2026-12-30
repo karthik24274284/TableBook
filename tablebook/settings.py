@@ -4,6 +4,7 @@ Django settings for the TableBook restaurant & dhaba booking platform.
 All environment-specific values are read from a .env file (see .env.example).
 Defaults are safe for local development with SQLite.
 """
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -30,6 +31,13 @@ ALLOWED_HOSTS = [
 CSRF_TRUSTED_ORIGINS = [
     o.strip() for o in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()
 ]
+RENDER_EXTERNAL_HOSTNAME = os.getenv("RENDER_EXTERNAL_HOSTNAME", "").strip()
+if RENDER_EXTERNAL_HOSTNAME:
+    if RENDER_EXTERNAL_HOSTNAME not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+    render_origin = f"https://{RENDER_EXTERNAL_HOSTNAME}"
+    if render_origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(render_origin)
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -57,6 +65,9 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
+WHITENOISE_INSTALLED = importlib.util.find_spec("whitenoise") is not None
+if WHITENOISE_INSTALLED:
+    MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
 
 ROOT_URLCONF = "tablebook.urls"
 
@@ -182,16 +193,27 @@ CLOUDINARY_ENABLED = bool(
     CLOUDINARY_CLOUD_NAME and CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET
 )
 
+staticfiles_backend = (
+    "whitenoise.storage.CompressedStaticFilesStorage"
+    if WHITENOISE_INSTALLED
+    else "django.contrib.staticfiles.storage.StaticFilesStorage"
+)
+
 if CLOUDINARY_ENABLED:
     INSTALLED_APPS = ["cloudinary_storage", "cloudinary"] + list(INSTALLED_APPS)
     STORAGES = {
         "default": {"BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage"},
-        "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+        "staticfiles": {"BACKEND": staticfiles_backend},
     }
     CLOUDINARY_STORAGE = {
         "CLOUD_NAME": CLOUDINARY_CLOUD_NAME,
         "API_KEY": CLOUDINARY_API_KEY,
         "API_SECRET": CLOUDINARY_API_SECRET,
+    }
+elif WHITENOISE_INSTALLED:
+    STORAGES = {
+        "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+        "staticfiles": {"BACKEND": staticfiles_backend},
     }
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
